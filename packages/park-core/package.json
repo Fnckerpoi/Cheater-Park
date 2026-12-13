@@ -1,0 +1,9 @@
+{
+  "name": "@cheater-io/park-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cheater-Park 共享核心：CheaterTransport 三模式协商、配对载荷校验、协议预算常量（task-1 骨架）。",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "check": "node ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json" }
+}

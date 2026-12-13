@@ -25,7 +25,7 @@ Cheater-Park 是用**雷鸟官方 RayNeo Park SDK**（npm `@rayneo/rapp-pack`，
 
 它是 [码的挂B · Model-Cheater](https://github.com/Fnckerpoi/Model-Cheater) 开源系列的**执行层**成员，与 [Cheater-IO](https://github.com/Fnckerpoi/Cheater-IO)（非官方 SDK / 定制固件路线）**并行**：官方已开放的能力走 Park，官方未开放的系统特权仍留在 Cheater-IO。
 
-当前仓库内容 = **官方模板原样起步工程 + 中文落地说明**，尚未加入自研业务代码。模板自带一张镜上联系卡片示例（`src/ContactCardScene.ts`，含打招呼计数与邮箱显示切换两个按钮）。
+当前仓库包含官方模板、两个共享包、两个应用骨架和一个探针工程。**四个工程均通过检查和开发打包，设备联调受 Android DevTool 核心加载失败阻塞。** 详见[阶段进展与下一步](docs/PHASE0_PROGRESS.md)。
 
 ## 环境要求
 
@@ -34,7 +34,7 @@ Cheater-Park 是用**雷鸟官方 RayNeo Park SDK**（npm `@rayneo/rapp-pack`，
 | PC Node.js | `22.18+`（22.x）或 `>= 24.11`，自带 npm；不需要 Flutter / Dart / C++ / Git |
 | 手机 | Android 10+，安装并登录官方 RayNeo AI App |
 | 调试目标（二选一） | PC 模拟器（官方模拟器下载页）或眼镜真机 |
-| 眼镜固件 | 真机调试需 `>= 1.0.7.11`，建议保持最新 |
+| 眼镜固件 | 项目兼容起点为 `1.0.8.13`，详见[兼容基线](docs/PARK_COMPAT_BASELINE.md) |
 
 官方开发指南：<https://open.rayneo.cn/portal/guide/index.html>；API 参考：<https://open.rayneo.cn/portal/api/index.html>。
 
@@ -101,6 +101,32 @@ Cheater-Park/
 
 结构由工具生成，**不要手动改目录结构或重命名这些文件**。
 
+### Monorepo 布局（task-1 新增，自研）
+
+根工程之外新增以下目录（`packages/` 为共享源码包，`apps/*` 与 `spike-poc` 为 `rapp init` 生成的独立应用工程）：
+
+```text
+packages/park-core/      # @cheater-io/park-core：Transport 三模式协商 / 配对载荷校验 / 预算常量
+packages/ui-kit/         # @cheater-io/ui-kit：StatusLine / SectionTitle（依赖 rapp）
+apps/agents-anywhere/    # RPK-1 com.cheaterio.park.agents（AaScene 骨架）
+apps/ai-knowledge/       # RPK-2 com.cheaterio.park.knowledge（KbScene 骨架）
+spike-poc/               # Phase0 探针 com.cheaterio.park.spike（probes.ts P1–P5 + SpikeScene）
+docs/PARK_TASK_BOARD.md  # 双SDK任务看板镜像
+```
+
+- `rapp` **无 npm workspaces / monorepo 集成**：多应用 = 多个独立工程目录，各自 `npm install`、各自 `rapp check/build`。根 `package.json` 保持官方原样（不加 workspaces，避免 hoist 破坏各应用 `tsconfig` 的 `./node_modules/…` paths）。
+- 共享代码走**相对路径 `.ts` 导入**（`apps/*/src` → `../../../packages/*/src/index.ts`），构建时合并进该应用 `main.js`；已实测跨目录导入后 check/build 全过。
+- 编译器约束：UI children **不能 spread 预构建数组**（`...arr.map(...)` 被拒），须用内联组件调用或 `ForEach(list, item => { … })`。
+- 命令（仓库根，Windows 用 `.cmd` + 进程级 Bypass）：
+
+```powershell
+$env:PSExecutionPolicyPreference='Bypass'
+node_modules\.bin\rapp.cmd check .                       # 根工程
+node_modules\.bin\rapp.cmd check spike-poc               # 指定应用目录
+node_modules\.bin\rapp.cmd build apps/agents-anywhere    # 产物 apps/agents-anywhere/build/*.rpk
+npm.cmd run check --prefix packages/park-core            # 共享包独立 tsc（复用根 typescript）
+```
+
 ## 应用标识与版本
 
 - 包名 `com.cheaterio.park`，版本 `0.1.0+1`（`主.次.修订+构建号`）。发新版必须递增版本或构建号，宿主才识别为更新。
@@ -138,10 +164,23 @@ rapp build --mode release              # 签名包在 build/signed/，公钥 dev
 | 依赖安装 | 已验证 | `npm install`：114 packages，0 vulnerabilities |
 | 类型与清单检查 | 已验证 | `npm run check` → `[rapp:check] passed` |
 | dev 打包 | 已验证 | `build/Cheater-Park.rpk`，6510 字节，sha256 `f779d5a832c0866c224d4b4661734abf53a69b34e1608699ef427e1f310b0f19`，`cryptographicallyValid: true`，`trust: development` |
-| 模拟器 / 眼镜真机运行 | **未验证** | 本轮未连接任何调试设备 |
+| 模拟器 / 眼镜真机运行 | **未验证** | Android 宿主在工程配对前加载核心失败 |
 | release 签名与上架 | **未验证** | 未执行 `rapp signing init` / `--mode release` |
 
-验证环境：Windows · Node `v24.21.0` · npm `11.21.3` · `@rayneo/rapp-pack@1.0.0`。**打包成功只代表静态检查通过，不代表设备上跑通。**
+本次复验环境为 Windows、Node `v24.24.0`、npm `11.21.3` 和 `@rayneo/rapp-pack@1.0.0`。
+
+### 多工程构建复验（2026-12-13）
+
+| 工程 / 包 | check | build 产物 | 字节 | sha256 |
+| --- | --- | --- | --- | --- |
+| 根 `com.cheaterio.park` | passed | `build/Cheater-Park.rpk` | 6510 | `f779d5a832c0866c224d4b4661734abf53a69b34e1608699ef427e1f310b0f19` |
+| `spike-poc` `com.cheaterio.park.spike` | passed | `spike-poc/build/spike-poc.rpk` | 8078 | `188b9ad55283d2e6395446a6a924ce63b415900aacaf29aeaab9318ff7d8db49` |
+| `apps/agents-anywhere` `com.cheaterio.park.agents` | passed | `apps/agents-anywhere/build/agents-anywhere.rpk` | 6494 | `1cba3085a3ee1505f2cee23622746976fb6c705655d6bc5ac2188ce6b15c7d55` |
+| `apps/ai-knowledge` `com.cheaterio.park.knowledge` | passed | `apps/ai-knowledge/build/ai-knowledge.rpk` | 6499 | `ad7af77fd6d247d14efc1befa09300668cac14bc8fd2350049693b25cf05eab9` |
+| `packages/park-core` | tsc passed | —（源码包，随应用打包） | — | — |
+| `packages/ui-kit` | tsc passed | —（源码包，随应用打包） | — | — |
+
+四个包均通过开发签名验证（`trust: development`，`signatureVersion: 2`，`appClass: normal`）。[初始骨架收据](docs/TASK_1_SKELETON_RECEIPT.md)保留早期构建数据，[同机对照记录](docs/HOST_STORE_SECURITY_DIAGNOSIS.md)说明当前设备阻塞。
 
 ## 许可
 

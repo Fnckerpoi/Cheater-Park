@@ -1,0 +1,9 @@
+{
+  "name": "@cheater-io/ui-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cheater-Park 眼镜端高可读共享组件库（task-1 骨架）。",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "check": "node ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json" }
+}
