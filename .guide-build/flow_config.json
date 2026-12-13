@@ -1,0 +1,36 @@
+{
+  "type": "flow",
+  "palette": "sunset",
+  "title": "雷鸟 SDK 开发主线：四步跑通",
+  "subtitle": "面向零基础 · 命令均为官方指南原文 · rapp 是运行在 RayNeo AI App 里的类小程序",
+  "footer": "来源：雷鸟官方开发指南 open.rayneo.cn/portal/guide/index.html · 整理日期 2026-12-13 · 配套 Word 手册见 docs/雷鸟SDK零基础入门图解.docx",
+  "data": {
+    "steps": [
+      {
+        "step": "1",
+        "title": "环境准备",
+        "description": "Node.js ≥ 24.11；Android 10+ 手机安装 RayNeo AI App；调试设备选 PC 模拟器或真机眼镜（二选一）",
+        "icon": "settings"
+      },
+      {
+        "step": "2",
+        "title": "初始化工程",
+        "description": "npm install -g @rayneo/rapp-pack；rapp init HelloWorld --id com.example.hellorapp；cd 后 npm install，模板自带联系卡示例",
+        "icon": "rocket"
+      },
+      {
+        "step": "3",
+        "title": "准备调试设备",
+        "description": "App 个人中心开启开发者模式出现 DevTool；「眼镜或模拟器管理」里完成设备配对（模拟器需同一局域网）",
+        "icon": "target"
+      },
+      {
+        "step": "4",
+        "title": "调试与体验",
+        "description": "npm run dev 扫码连接后热更新；npm run check + build 产出 .rpk；传手机 Download 用 DevTool 导入，Park「我的」打开",
+        "icon": "zap"
+      }
+    ]
+  },
+  "output": "docs/雷鸟SDK开发主线流程图.html"
+}

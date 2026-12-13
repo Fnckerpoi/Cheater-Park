@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>开发指南 — RayNeo Park</title>
+<meta name="description" content="RayNeo rapp 开发指南：名词解释、工具集合，以及从环境准备、工程初始化、模拟器或真机调试、打包安装到签名发布的完整流程。" />
+<style>
+  @font-face {
+    font-family: "OPPO Sans Regular";
+    src: url("../assets/OPPO_Sans_4.0/OPPO%20Sans%204.0.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    /* Colors — RayNeo Brand Design System */
+    --bg-default: #ffffff;
+    --bg-secondary: #f4f4f4;
+    --bg-code: #f7f7f7;
+    --text-strong: #000000;
+    --text-default: #303030;
+    --text-neutral-secondary: #767676;
+    --text-secondary: #949494;
+    --text-tertiary: #b2b2b2;
+    --text-on-neutral: #f4f4f4;
+    --brand-pulse: #ff3c00;
+    --line-subtle: #e5e5e5;
+    --line-card: #ececec;
+    --line-divider: #d9d9d9;
+
+    /* Typography — OPPO Sans Regular + -3% tracking */
+    --sans: "OPPO Sans Regular", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Code", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    --tracking: -0.03em;
+
+    /* Spacing Scale */
+    --sp-4: 4px;
+    --sp-8: 8px;
+    --sp-12: 12px;
+    --sp-16: 16px;
+    --sp-24: 24px;
+    --sp-32: 32px;
+    --sp-40: 40px;
+    --sp-48: 48px;
+    --sp-64: 64px;
+
+    /* Layout */
+    --header-h: 48px;
+    --maxw: 1440px;
+    --sidebar-w: 264px;
+    --toc-w: 220px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+  body {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-variation-settings: "wght" 400;
+    font-synthesis: none;
+    background: var(--bg-default);
+    color: var(--text-default);
+    font-size: 14px;
+    line-height: 1.65;
+    letter-spacing: var(--tracking);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a { color: inherit; text-decoration: none; }
+  html[data-lang="zh"] [data-region="en"] { display: none !important; }
+  html[data-lang="en"] [data-region="zh"] { display: none !important; }
+  button { font-family: inherit; letter-spacing: inherit; cursor: pointer; }
+
+  /* ---------- Top Header (48px Brand Bar) ---------- */
+  header.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    height: var(--header-h);
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line-subtle);
+  }
+  .nav-inner {
+    height: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--sp-24);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-16);
+  }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+    min-width: 0;
+  }
+  .menu-toggle {
+    display: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line-subtle);
+    background: var(--bg-default);
+    color: var(--text-default);
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-12);
+    white-space: nowrap;
+  }
+  .nav-brand img {
+    display: block;
+    height: 16px;
+    width: auto;
+  }
+  .nav-brand .brand-sub {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: -0.36px;
+    color: var(--text-default);
+  }
+  .nav-sep {
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+  .nav-section-name {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: -0.36px;
+    color: var(--text-neutral-secondary);
+    white-space: nowrap;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-12);
+  }
+  .nav-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-4) var(--sp-16);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: -0.36px;
+    background: var(--text-default);
+    color: var(--text-on-neutral);
+    transition: opacity .16s ease;
+  }
+  .nav-login:hover {
+    opacity: 0.85;
+  }
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-secondary);
+    padding: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-neutral-secondary);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: -0.36px;
+    padding: 2px var(--sp-8);
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .lang-btn.is-active {
+    background: var(--text-default);
+    color: var(--text-on-neutral);
+  }
+
+  /* ---------- 3-Column Documentation Shell ---------- */
+  .docs-shell {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding-top: var(--header-h);
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
+    min-height: 100vh;
+  }
+
+  /* ---------- Left Sidebar ---------- */
+  aside.sidebar {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h));
+    overflow-y: auto;
+    border-right: 1px solid var(--line-card);
+    padding: var(--sp-24) var(--sp-16) var(--sp-48) var(--sp-24);
+    background: var(--bg-default);
+  }
+  .sidebar-tabs {
+    position: sticky;
+    top: calc(-1 * var(--sp-24));
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin: calc(-1 * var(--sp-24)) 0 var(--sp-16);
+    padding: var(--sp-24) 0 var(--sp-12);
+    background: var(--bg-default);
+  }
+  .sidebar-tab {
+    height: 36px;
+    border: 0;
+    background: var(--bg-secondary);
+    color: var(--text-neutral-secondary);
+    font-size: 14px;
+  }
+  .sidebar-tab:hover { color: var(--text-strong); }
+  .sidebar-tab.is-active {
+    background: var(--text-strong);
+    color: var(--bg-default);
+  }
+  .sidebar-search {
+    position: relative;
+    margin-bottom: var(--sp-24);
+  }
+  .sidebar-search input {
+    width: 100%;
+    height: 34px;
+    padding: 0 var(--sp-12) 0 32px;
+    border: 1px solid var(--line-subtle);
+    border-radius: 0;
+    background: var(--bg-secondary);
+    color: var(--text-default);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: -0.36px;
+    outline: none;
+    transition: border-color .16s ease, background-color .16s ease;
+  }
+  .sidebar-search input::placeholder {
+    color: var(--text-secondary);
+  }
+  .sidebar-search input:focus {
+    background: var(--bg-default);
+    border-color: var(--text-default);
+  }
+  .sidebar-search svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .nav-group {
+    margin-bottom: var(--sp-16);
+  }
+  .nav-group-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px var(--sp-8);
+    border: none;
+    background: transparent;
+    color: var(--text-default);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: -0.36px;
+    text-align: left;
+  }
+  .nav-group-btn .grp-num {
+    font-family: var(--mono);
+    color: var(--text-tertiary);
+    margin-right: var(--sp-8);
+    font-size: 11px;
+  }
+  .nav-group-btn .chev {
+    color: var(--text-tertiary);
+    transition: transform .16s ease;
+    font-size: 11px;
+  }
+  .nav-group.is-collapsed .chev {
+    transform: rotate(-90deg);
+  }
+  .nav-group.is-collapsed .nav-group-list {
+    display: none;
+  }
+  .nav-group-list {
+    list-style: none;
+    margin-top: var(--sp-4);
+    padding-left: var(--sp-8);
+    border-left: 1px solid var(--line-card);
+    margin-left: var(--sp-8);
+  }
+  .nav-group-list li {
+    margin: 2px 0;
+  }
+  .nav-group-list a {
+    display: block;
+    padding: 6px var(--sp-12);
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--text-neutral-secondary);
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+  }
+  .nav-group-list a:hover {
+    color: var(--text-default);
+    background: var(--bg-secondary);
+  }
+  .nav-group-list a.is-current {
+    color: var(--text-strong);
+    font-weight: 400;
+    background: var(--bg-secondary);
+    border-left-color: var(--brand-pulse);
+  }
+  .nav-group-list li.is-filtered-out {
+    display: none;
+  }
+
+  .sidebar-tip {
+    margin-top: var(--sp-32);
+    padding: var(--sp-16);
+    border: 1px solid var(--line-card);
+    background: var(--bg-default);
+    position: relative;
+  }
+  .sidebar-tip-badge {
+    position: absolute;
+    top: var(--sp-12);
+    right: var(--sp-12);
+    width: 16px;
+    height: 16px;
+  }
+  .sidebar-tip-title {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--text-default);
+    margin-bottom: var(--sp-4);
+    padding-right: var(--sp-24);
+  }
+  .sidebar-tip-link {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-neutral-secondary);
+    border-bottom: 1px solid var(--text-neutral-secondary);
+    padding-bottom: 1px;
+  }
+  .sidebar-tip-link:hover {
+    color: var(--text-default);
+    border-bottom-color: var(--text-default);
+  }
+
+  /* ---------- Main Article Content ---------- */
+  main.doc-main {
+    min-width: 0;
+    padding: var(--sp-40) var(--sp-64) var(--sp-64);
+    max-width: 900px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-8);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-secondary);
+    margin-bottom: var(--sp-24);
+  }
+  .breadcrumb a:hover {
+    color: var(--text-default);
+  }
+  .breadcrumb .sep {
+    color: var(--text-tertiary);
+  }
+  .breadcrumb .cur {
+    color: var(--text-default);
+    font-weight: 400;
+  }
+  [data-tab][hidden] { display: none !important; }
+  .doc-tabs {
+    display: flex;
+    gap: var(--sp-40);
+    margin-top: var(--sp-32);
+    margin-bottom: calc(-1 * var(--sp-32) - 1px);
+  }
+  .doc-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0 0 var(--sp-12);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+  .doc-tab strong {
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 400;
+    color: inherit;
+  }
+  .doc-tab span {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-tertiary);
+  }
+  .doc-tab:hover { color: var(--text-strong); }
+  .doc-tab.is-active {
+    color: var(--text-strong);
+    border-bottom-color: var(--brand-pulse);
+  }
+  .doc-tab.is-active span { color: var(--text-neutral-secondary); }
+
+  .doc-header {
+    padding-bottom: var(--sp-32);
+    border-bottom: 1px solid var(--line-card);
+    margin-bottom: var(--sp-40);
+  }
+  .doc-header h1 {
+    font-size: 40px;
+    line-height: 48px;
+    font-weight: 400;
+    letter-spacing: -1.2px;
+    color: var(--text-strong);
+    margin-bottom: var(--sp-16);
+  }
+  .doc-header .doc-lede {
+    font-size: 16px;
+    line-height: 26px;
+    font-weight: 400;
+    letter-spacing: -0.48px;
+    color: var(--text-neutral-secondary);
+    margin-bottom: var(--sp-24);
+  }
+  .doc-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-8);
+  }
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px var(--sp-12);
+    background: var(--bg-secondary);
+    color: var(--text-default);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.02em;
+  }
+  .meta-tag.is-accent {
+    background: var(--text-default);
+    color: var(--text-on-neutral);
+  }
+
+  /* Article Typography */
+  .doc-section {
+    margin-bottom: var(--sp-48);
+    scroll-margin-top: calc(var(--header-h) + var(--sp-24));
+  }
+  .doc-section h2 {
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 400;
+    letter-spacing: -0.72px;
+    color: var(--text-strong);
+    margin-bottom: var(--sp-16);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-8);
+    scroll-margin-top: calc(var(--header-h) + var(--sp-24));
+  }
+  .doc-section h2 .anchor {
+    color: var(--text-tertiary);
+    font-weight: 400;
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity .15s ease, color .15s ease;
+  }
+  .doc-section h2:hover .anchor {
+    opacity: 1;
+  }
+  .doc-section h2 .anchor:hover {
+    color: var(--brand-pulse);
+  }
+  .doc-section h3 {
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 400;
+    letter-spacing: -0.54px;
+    color: var(--text-strong);
+    margin: var(--sp-32) 0 var(--sp-12);
+    scroll-margin-top: calc(var(--header-h) + var(--sp-24));
+  }
+  .doc-section h4 {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 400;
+    letter-spacing: -0.45px;
+    color: var(--text-strong);
+    margin: var(--sp-24) 0 var(--sp-8);
+    scroll-margin-top: calc(var(--header-h) + var(--sp-24));
+  }
+  .doc-section a.inline-link {
+    color: var(--text-strong);
+    border-bottom: 1px solid var(--text-default);
+    padding-bottom: 1px;
+  }
+  .doc-section a.inline-link:hover {
+    color: var(--brand-pulse);
+    border-bottom-color: var(--brand-pulse);
+  }
+  .term {
+    padding: var(--sp-16) 0;
+    border-bottom: 1px solid var(--line-card);
+  }
+  .term:first-of-type { border-top: 1px solid var(--line-card); }
+  .term-name {
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-strong);
+    margin-bottom: var(--sp-4);
+  }
+  .term-name span {
+    margin-left: var(--sp-8);
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .term p { margin-bottom: 0; }
+  .doc-section ol.steps {
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-16);
+    margin-bottom: var(--sp-24);
+  }
+  .doc-section ol.steps > li {
+    position: relative;
+    padding-left: 36px;
+  }
+  .doc-section ol.steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 22px;
+    height: 22px;
+    background: var(--text-default);
+    color: var(--text-on-neutral);
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+  }
+  .doc-section ol.steps > li strong {
+    display: block;
+    margin-bottom: var(--sp-4);
+    color: var(--text-strong);
+    font-weight: 400;
+  }
+  .doc-section ol.steps > li p:last-child { margin-bottom: 0; }
+  p.muted {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .spec-figure {
+    margin: var(--sp-16) 0 var(--sp-24);
+    border: 1px solid var(--line-card);
+    background: var(--bg-secondary);
+    overflow: hidden;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .spec-figure-media {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: var(--sp-16);
+    background:
+      linear-gradient(45deg, #ececec 25%, transparent 25%) 0 0 / 16px 16px,
+      linear-gradient(-45deg, #ececec 25%, transparent 25%) 0 8px / 16px 16px,
+      linear-gradient(45deg, transparent 75%, #ececec 75%) 8px -8px / 16px 16px,
+      linear-gradient(-45deg, transparent 75%, #ececec 75%) -8px 0 / 16px 16px,
+      #fff;
+  }
+  .spec-figure img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(70vh, 720px);
+  }
+  .spec-figure.is-compact img {
+    max-height: min(50vh, 420px);
+  }
+  .spec-figure.is-portrait {
+    max-width: min(100%, 343px);
+  }
+  .spec-figure figcaption {
+    padding: var(--sp-12) var(--sp-16);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-neutral-secondary);
+    border-top: 1px solid var(--line-card);
+    background: var(--bg-default);
+  }
+  .spec-figure-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-16);
+    margin: var(--sp-16) 0 var(--sp-24);
+  }
+  .spec-figure-grid .spec-figure {
+    margin: 0;
+    width: 100%;
+  }
+  .shot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--sp-12);
+    margin: var(--sp-12) 0 var(--sp-8);
+  }
+  .shot {
+    margin: 0;
+    width: 168px;
+    border: 1px solid var(--line-card);
+    background: var(--bg-default);
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .shot figcaption {
+    padding: 6px var(--sp-8);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-neutral-secondary);
+    border-top: 1px solid var(--line-card);
+  }
+  .shot.is-wide {
+    width: calc(50% - 6px);
+    min-width: 260px;
+  }
+  .shot.is-full {
+    width: 100%;
+    max-width: 720px;
+  }
+  /* 并排截图：左侧宽图 + 右侧手机竖图，两张图等高、上下对齐 */
+  .shot-row.is-split {
+    display: grid;
+    grid-template-columns: max-content 168px;
+    justify-content: start;
+    align-items: start;
+  }
+  .shot-row.is-split .shot,
+  .shot-row.is-split .shot.is-full {
+    width: auto;
+    max-width: none;
+  }
+  /* 高度按右侧手机图（168 × 2340/1080）取值，左图等比缩放后与它齐平 */
+  .shot-row.is-split .shot img {
+    width: auto;
+    height: calc(168px * 13 / 6);
+  }
+  @media (max-width: 720px) {
+    .shot-row.is-split { grid-template-columns: minmax(0, 1fr); }
+    .shot-row.is-split .shot img { width: 100%; height: auto; }
+  }
+  .dl-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-8);
+    margin: var(--sp-12) 0 var(--sp-16);
+  }
+  .dl-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-16);
+    padding: var(--sp-12) var(--sp-16);
+    border: 1px solid var(--line-card);
+    background: var(--bg-default);
+  }
+  .dl-card:hover { border-color: var(--brand-pulse); }
+  .dl-card strong {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--text-strong);
+    word-break: break-all;
+  }
+  .dl-card span {
+    flex: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .dl-card:hover span { color: var(--brand-pulse); }
+  @media (max-width: 560px) {
+    .shot { width: calc(50% - 6px); }
+    .shot.is-wide { width: 100%; min-width: 0; }
+  }
+  @media (max-width: 860px) {
+    .spec-figure-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .doc-section p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-default);
+    margin-bottom: var(--sp-16);
+  }
+  .doc-section ul {
+    list-style: none;
+    margin-bottom: var(--sp-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-12);
+  }
+  .doc-section ul li {
+    position: relative;
+    padding-left: var(--sp-16);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-default);
+  }
+  .doc-section ul li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    background: var(--text-default);
+  }
+  code.inline {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0;
+    background: var(--bg-secondary);
+    color: var(--text-strong);
+    padding: 2px 6px;
+  }
+
+  /* 版本号强调：仅着色与加粗，不改变行内排版 */
+  .req-badge {
+    color: var(--brand-pulse);
+    font-family: var(--mono);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Callout Notice — 取色遵循 2026 官网改版规范：
+     底色 BG/Slate/100，左条 Text/Orange，标题 Slate/900，正文 Text/Neutral */
+  .callout {
+    border-left: 4px solid var(--brand-pulse);
+    background: #f4f4f4;
+    padding: var(--sp-16) var(--sp-24);
+    margin: var(--sp-24) 0;
+  }
+  .callout-title {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--text-strong);
+    margin-bottom: 6px;
+  }
+  .callout p {
+    margin-bottom: 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-neutral-secondary);
+  }
+  .callout ul {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-8);
+  }
+  .callout ul li {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-default);
+  }
+  .callout ul li::before {
+    top: 11px;
+  }
+  .callout ul + p {
+    margin-top: var(--sp-8);
+  }
+
+  /* Code Block with Copy */
+  .code-block {
+    margin: var(--sp-16) 0 var(--sp-24);
+    border: 1px solid var(--line-card);
+    background: var(--bg-code);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-8) var(--sp-16);
+    border-bottom: 1px solid var(--line-card);
+    background: var(--bg-default);
+  }
+  .code-lang {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .copy-btn {
+    border: none;
+    background: var(--bg-secondary);
+    color: var(--text-default);
+    font-size: 12px;
+    line-height: 18px;
+    padding: 2px var(--sp-12);
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .copy-btn:hover {
+    background: var(--text-default);
+    color: var(--text-on-neutral);
+  }
+  .copy-btn.is-copied {
+    background: var(--text-default);
+    color: var(--text-on-neutral);
+  }
+  .code-block pre {
+    padding: var(--sp-16);
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    letter-spacing: 0;
+    color: var(--text-default);
+  }
+  .tok-kw { color: #111111; font-weight: 600; }
+  .tok-fn { color: #303030; }
+  .tok-str { color: #c43200; }
+  .tok-cm { color: #949494; }
+
+  /* API Reference Table */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: var(--sp-16) 0 var(--sp-24);
+    border: 1px solid var(--line-card);
+  }
+  table.api-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  table.api-table th {
+    text-align: left;
+    font-weight: 400;
+    color: var(--text-default);
+    background: var(--bg-secondary);
+    padding: var(--sp-12) var(--sp-16);
+    border-bottom: 1px solid var(--line-subtle);
+    white-space: nowrap;
+  }
+  table.api-table td {
+    padding: var(--sp-12) var(--sp-16);
+    border-bottom: 1px solid var(--line-card);
+    color: var(--text-neutral-secondary);
+    vertical-align: top;
+  }
+  table.api-table tr:last-child td {
+    border-bottom: none;
+  }
+  table.api-table td:first-child {
+    color: var(--text-strong);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  /* Prev / Next Pagination */
+  .doc-pager {
+    margin-top: var(--sp-64);
+    padding-top: var(--sp-32);
+    border-top: 1px solid var(--line-card);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-16);
+  }
+  .pager-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-16) var(--sp-24);
+    border: 1px solid var(--line-card);
+    background: var(--bg-default);
+    transition: border-color .18s ease;
+  }
+  .pager-card:hover {
+    border-color: var(--text-default);
+  }
+  .pager-card.is-next {
+    text-align: right;
+  }
+  .pager-dir {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-secondary);
+  }
+  .pager-title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--text-default);
+  }
+
+  /* ---------- Right On-This-Page TOC ---------- */
+  aside.toc {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h));
+    overflow-y: auto;
+    padding: var(--sp-40) var(--sp-24) var(--sp-40) var(--sp-16);
+  }
+  .toc-title {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--text-default);
+    margin-bottom: var(--sp-12);
+    letter-spacing: -0.36px;
+  }
+  .toc-list {
+    list-style: none;
+    border-left: 1px solid var(--line-card);
+  }
+  .toc-list a {
+    display: block;
+    padding: 5px 0 5px var(--sp-12);
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-secondary);
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .toc-list a:hover {
+    color: var(--text-default);
+  }
+  .toc-list .toc-group {
+    padding: var(--sp-12) 0 2px var(--sp-12);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-default);
+  }
+  .toc-list a.is-active {
+    color: var(--text-strong);
+    font-weight: 400;
+    border-left-color: var(--brand-pulse);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1120px) {
+    .docs-shell {
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    }
+    aside.toc {
+      display: none;
+    }
+    main.doc-main {
+      padding: var(--sp-32) var(--sp-32) var(--sp-64);
+    }
+  }
+  @media (max-width: 820px) {
+    .menu-toggle {
+      display: inline-flex;
+    }
+    .docs-shell {
+      grid-template-columns: 1fr;
+    }
+    aside.sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      z-index: 55;
+      transform: translateX(-100%);
+      transition: transform .22s ease;
+      box-shadow: 12px 0 32px rgba(0, 0, 0, 0.08);
+    }
+    aside.sidebar.is-open {
+      transform: translateX(0);
+    }
+    main.doc-main {
+      padding: var(--sp-24) var(--sp-16) var(--sp-48);
+    }
+    .doc-header h1 {
+      font-size: 28px;
+      line-height: 36px;
+      letter-spacing: -0.84px;
+    }
+    .doc-pager {
+      grid-template-columns: 1fr;
+    }
+    .pager-card.is-next {
+      text-align: left;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div data-site-nav data-variant="docs" data-section="开发指南"></div>
+<script src="../assets/site-nav.js?v=20261211"></script>
+
+<div class="docs-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-tabs" role="tablist" aria-label="Guide tabs">
+      <button type="button" class="sidebar-tab is-active" role="tab" aria-selected="true" data-tab-btn="dev" data-i18n="tab.dev">开发</button>
+      <button type="button" class="sidebar-tab" role="tab" aria-selected="false" data-tab-btn="publish" data-i18n="tab.publish">上架</button>
+    </div>
+    <div class="sidebar-search">
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="7" cy="7" r="5" />
+        <path d="M11 11l3.5 3.5" />
+      </svg>
+      <input type="search" id="docSearch" placeholder="搜索文档目录..." data-i18n-placeholder="sidebar.search" />
+    </div>
+
+    <div class="nav-group" data-tab="dev">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">01</span><span data-i18n="grp.01">名词解释</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#glossary" class="is-current" data-i18n="item.glossary">术语</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="dev">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">02</span><span data-i18n="grp.02">工具集合</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#tools-npm" data-i18n="item.npm">npm 工具</a></li>
+        <li><a href="#tools-docs" data-i18n="item.docs">开发文档</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="dev">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">03</span><span data-i18n="grp.03">开发流程</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#workflow" data-i18n="item.flow">四步主线</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="dev">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">04</span><span data-i18n="grp.04">快速开始</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#prepare" data-i18n="item.prepare">环境自检</a></li>
+        <li><a href="#scaffold" data-i18n="item.scaffold">项目构建</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="dev">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">05</span><span data-i18n="grp.05">调试与打包</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#device" data-i18n="item.device">准备调试设备</a></li>
+        <li><a href="#devtool" data-i18n="item.devtool">开启开发者模式</a></li>
+        <li><a href="#emulator" data-i18n="item.simPair">选项 A｜PC 模拟器</a></li>
+        <li><a href="#glasses" data-i18n="item.real">选项 B｜眼镜真机</a></li>
+        <li><a href="#hot-reload" data-i18n="item.hot">热更新调试</a></li>
+        <li><a href="#package" data-i18n="item.pack">Dev 打包安装体验</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="dev">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">06</span><span data-i18n="grp.10">应用签名与打包</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#signing" data-i18n="item.signRelease">Dev 包与 release 包</a></li>
+        <li><a href="#signing-init" data-i18n="item.signInit">初始化公私钥</a></li>
+        <li><a href="#signing-build" data-i18n="item.signBuild">构建 release 包</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="publish">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">01</span><span data-i18n="grp.pub">上架流程</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#publish" data-i18n="item.pubFlow">四步上架</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="publish">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">02</span><span data-i18n="grp.platform">开放平台操作</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#platform-account" data-i18n="item.platAccount">注册登录</a></li>
+        <li><a href="#platform-verify" data-i18n="item.platVerify">App 帐号认证</a></li>
+        <li><a href="#platform-new-app" data-i18n="item.platNewApp">新建应用</a></li>
+        <li><a href="#platform-update" data-i18n="item.platUpdate">版本更新</a></li>
+        <li><a href="#platform-unlist" data-i18n="item.platUnlist">下架申请</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="publish">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">03</span><span data-i18n="grp.06">上架标准</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#store-fields" data-i18n="item.storeFields">商店展示信息</a></li>
+        <li><a href="#store-export" data-i18n="item.storeExport">上架材料包</a></li>
+        <li><a href="#store-icons" data-i18n="item.storeIcons">图标规范</a></li>
+        <li><a href="#store-detail" data-i18n="item.storeDetail">详情配图</a></li>
+        <li><a href="#store-ops" data-i18n="item.storeOps">精选运营图</a></li>
+        <li><a href="#store-developer" data-i18n="item.storeDeveloper">开发者主体</a></li>
+        <li><a href="#store-privacy" data-i18n="item.storePrivacy">权限、数据与隐私</a></li>
+        <li><a href="#store-reject" data-i18n="item.storeReject">驳回判定</a></li>
+        <li><a href="#store-checklist" data-i18n="item.storeChecklist">提交前自检</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group" data-tab="publish">
+      <button type="button" class="nav-group-btn">
+        <span><span class="grp-num">04</span><span data-i18n="grp.07">质量分级</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <ul class="nav-group-list">
+        <li><a href="#quality" data-i18n="item.qualityIntro">分级说明</a></li>
+        <li><a href="#quality-dims" data-i18n="item.qualityDims">七个维度</a></li>
+        <li><a href="#quality-levels" data-i18n="item.qualityLevels">等级与用途</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-tip">
+      <img class="sidebar-tip-badge" src="../assets/icon-plus-orange.svg" alt="" width="16" height="16" />
+      <div class="sidebar-tip-title" data-i18n="tip.title">想先用 AI Skill？</div>
+      <a class="sidebar-tip-link" href="../samples/index.html" data-i18n="tip.link">查看 AI Skill</a>
+    </div>
+  </aside>
+
+  <main class="doc-main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html" data-i18n="bc.home">RayNeo Park</a>
+      <span class="sep">/</span>
+      <span data-i18n="bc.current">rapp 开发文档</span>
+      <span class="sep">/</span>
+      <span class="cur" data-tab="dev" data-i18n="tab.dev">开发</span>
+      <span class="cur" data-tab="publish" data-i18n="tab.publish">上架</span>
+    </nav>
+
+    <header class="doc-header" id="top">
+      <h1 data-i18n="doc.title">rapp 开发文档</h1>
+      <p class="doc-lede" data-tab="dev" data-i18n="doc.lede">从环境准备、初始化工程、调试打包到签名构建 release 包，基于 RayNeo SDK 开发 iO 眼镜 rapp 的完整流程。</p>
+      <p class="doc-lede" data-tab="publish" data-i18n="doc.ledePublish">把 release 包上架到 RayNeo Park 商店：开放平台的提交与更新操作、上架标准，以及质量分级与推荐。</p>
+      <div class="doc-meta">
+        <span class="meta-tag is-accent">rapp SDK</span>
+        <span class="meta-tag">TypeScript</span>
+        <span class="meta-tag">.rpk</span>
+      </div>
+      <div class="doc-tabs" role="tablist" aria-label="Guide tabs">
+        <button type="button" class="doc-tab is-active" role="tab" aria-selected="true" data-tab-btn="dev">
+          <strong data-i18n="tab.dev">开发</strong>
+          <span data-i18n="tab.devSub">环境、工程、调试与 release 包</span>
+        </button>
+        <button type="button" class="doc-tab" role="tab" aria-selected="false" data-tab-btn="publish">
+          <strong data-i18n="tab.publish">上架</strong>
+          <span data-i18n="tab.publishSub">平台操作、上架标准与质量分级</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="doc-section" id="glossary" data-tab="dev">
+      <h2><span data-i18n="grp.01">名词解释</span><a class="anchor" href="#glossary" aria-label="Anchor">#</a></h2>
+
+      <div class="term">
+        <div class="term-name">rapp <span>RayNeo App</span></div>
+        <p data-i18n="g.rapp">运行于 RayNeo AI App 之上的轻量应用（类小程序），依托宿主应用提供的系统能力完成运行。</p>
+      </div>
+      <div class="term">
+        <div class="term-name">rapp SDK</div>
+        <p data-i18n="g.sdk">雷鸟面向 iO 眼镜系列推出的开发套件，采用 TypeScript 技术栈。开发者可基于 SDK 开放能力，构建各类眼镜端应用。</p>
+      </div>
+      <div class="term">
+        <div class="term-name">rpk <span>rapp Package</span></div>
+        <p data-i18n="g.rpk">遵循 SDK 规范打包生成的应用安装包，文件后缀为 .rpk，可导入 RayNeo AI App 完成安装与加载运行。</p>
+      </div>
+      <div class="term">
+        <div class="term-name">rapp Skill</div>
+        <p data-i18n="g.skill">配套 SDK 的开发 Skill，鼓励开发者采用 Vibe Coding 方式，结合该 Skill 实现高效开发。</p>
+      </div>
+      <div class="term">
+        <div class="term-name">RayNeo AI App</div>
+        <p data-i18n="g.app">雷鸟 iO 智能眼镜官方配套主控应用，承载系统基础能力，并提供 SDK 运行支撑。</p>
+      </div>
+      <div class="term">
+        <div class="term-name" data-i18n="g.devName">开发者模式</div>
+        <p data-i18n="g.dev">用户可在 RayNeo AI App 中开启开发者调试入口，搭配 SDK 进行应用调试。</p>
+      </div>
+      <div class="term">
+        <div class="term-name" data-i18n="g.simName">模拟器调试</div>
+        <p data-i18n="g.sim">提供 PC 端仿真模拟器，复刻 iO 眼镜运行环境，用于开发预览与调试。</p>
+      </div>
+      <div class="term">
+        <div class="term-name" data-i18n="g.realName">真机调试</div>
+        <p data-i18n="g.real">设备与 iO 眼镜配对后，可直接在眼镜真机上调试 rapp。要求眼镜固件版本 ≥ 1.0.7.11，并建议保持最新版本。</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="tools" data-tab="dev">
+      <h2><span data-i18n="grp.02">工具集合</span><a class="anchor" href="#tools" aria-label="Anchor">#</a></h2>
+      <p data-i18n-html="tools.lead">按自己的电脑和手机准备下面几类资源。模拟器的下载见独立的「模拟器下载」页面（<a class="inline-link" href="../emulator/index.html">/emulator/</a>），不在本指南内提供。请只从官方渠道获取安装包，不要使用来源不明的文件。</p>
+
+      <h3 id="tools-npm"><span data-i18n="tools.npm.title">npm 工具</span></h3>
+      <p data-i18n="tools.npm.p">RayNeo SDK 的 npm 工具建议在线安装，并在整个开发周期内保持更新。</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-lang">bash</span>
+          <button type="button" class="copy-btn" data-copy>复制</button>
+        </div>
+        <pre><code>npm install -g @rayneo/rapp-pack
+npm update -g @rayneo/rapp-pack</code></pre>
+      </div>
+
+      <h3 id="tools-docs"><span data-i18n="tools.docs.title">开发文档</span></h3>
+      <p data-i18n-html="tools.docs.p">本页是开发流程指南。接口说明见本站 <a class="inline-link" href="../api/index.html">API 参考</a>，按中英文参考整理成分章文档，版本变更仍来自 npm 上的 @rayneo/rapp-pack。</p>
+    </section>
+
+    <section class="doc-section" id="workflow" data-tab="dev">
+      <h2><span data-i18n="grp.03">开发流程</span><a class="anchor" href="#workflow" aria-label="Anchor">#</a></h2>
+      <p data-i18n="flow.lead">整条开发主线分四步：环境准备 → 初始化工程 → 准备调试设备 → 调试与体验。</p>
+      <ol class="steps">
+        <li>
+          <strong data-i18n="flow.s1t">环境准备</strong>
+          <p data-i18n="flow.s1b">PC 装好 Node.js，手机装好 RayNeo AI App，模拟器或眼镜真机就位。</p>
+        </li>
+        <li>
+          <strong data-i18n="flow.s2t">初始化工程</strong>
+          <p data-i18n="flow.s2b">用 rapp init 生成工程，再 npm install 安装依赖。</p>
+        </li>
+        <li>
+          <strong data-i18n="flow.s3t">准备调试设备</strong>
+          <p data-i18n="flow.s3b">在 App 内开启开发者模式，选择模拟器或眼镜真机（二选一）。</p>
+        </li>
+        <li>
+          <strong data-i18n="flow.s4t">调试与体验</strong>
+          <p data-i18n="flow.s4b">先用热更新调试反复改到满意，再打包成 .rpk 安装到手机上看完整效果。</p>
+        </li>
+      </ol>
+      <p data-i18n="flow.pathsLead">系统结构上，PC 负责 IDE 与模拟器，手机 App 承载系统能力，眼镜负责真机显示。</p>
+    </section>
+
+    <section class="doc-section" id="quickstart" data-tab="dev">
+      <h2><span data-i18n="grp.04">快速开始</span><a class="anchor" href="#quickstart" aria-label="Anchor">#</a></h2>
+      <h3 id="prepare"><span data-i18n="item.prepare">环境自检</span></h3>
+      <p data-i18n-html="prep.p">确认 PC 已安装 Node.js 24.11 或更高版本。可从 <a class="inline-link" href="https://nodejs.org" target="_blank" rel="noopener noreferrer">nodejs.org</a> 获取，或让 coding agent 完成安装。</p>
+      <ul>
+        <li data-i18n="prep.li1">Android 手机需要 Android 10 或更高版本。</li>
+        <li data-i18n-html="prep.li2">按自己的设备：手机 App 从上文「工具集合」获取，PC 模拟器请到 <a class="inline-link" href="../emulator/index.html">模拟器下载页</a> 获取（简化版 / 美化版，支持 Windows 与 macOS）。</li>
+        <li data-i18n="prep.li3">眼镜真机调试前，固件版本需 ≥ 1.0.7.11。</li>
+      </ul>
+
+      <h3 id="scaffold"><span data-i18n="item.scaffold">项目构建</span></h3>
+      <p data-i18n="sc.lead">先打开终端：Windows 用 PowerShell 或 CMD，macOS 用「终端」。以下指令都在终端中输入，当前目录决定工程生成的位置。</p>
+      <p data-i18n="sc.s1">安装并在开发周期内持续更新 RayNeo SDK npm 工具。建议走在线安装。</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-lang">bash</span>
+          <button type="button" class="copy-btn" data-copy>复制</button>
+        </div>
+        <pre><code>npm install -g @rayneo/rapp-pack
+npm update -g @rayneo/rapp-pack</code></pre>
+      </div>
+      <p data-i18n="sc.s2">进入你希望放置工程的目录，执行初始化。id 是应用唯一标识，建议带有明显的个人或团队区分，避免包名冲突影响本地安装和后续审核上架。</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-lang">bash</span>
+          <button type="button" class="copy-btn" data-copy>复制</button>
+        </div>
+        <pre><code>rapp init &lt;Your rapp name&gt; --id &lt;Your package name&gt;
+rapp init HelloWorld --id com.example.hellorapp</code></pre>
+      </div>
+      <p data-i18n="sc.s3">初始化后的目录由工具生成。不要手动改结构或重命名这些文件。</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-lang">text</span>
+          <button type="button" class="copy-btn" data-copy>复制</button>
+        </div>
+        <pre data-region="zh"><code>&lt;Your rapp name&gt;/
+├── manifest.json              // 应用清单，配置基础信息和运行选项
+├── package.json               // npm 工程配置、依赖和构建脚本
+├── tsconfig.json              // TypeScript 编译与类型检查配置
+├── src/
+│   ├── main.ts                // 应用入口，导出 main() 函数
+│   └── ContactCardScene.ts    // UI Scene 示例，定义页面内容和交互
+├── res/                       // 包内资源，可添加图片、文件和多语言文案
+│   ├── app_icon.svg           // 默认应用图标
+│   ├── avatar.svg             // 示例页面头像
+│   ├── logo.png               // 示例图片资源
+│   ├── message.txt            // 示例文本资源
+│   └── strings/               // 多语言文案，每种语言对应一个 JSON 文件
+│       ├── en-US.json         // 英语，必需的默认回退语言
+│       └── zh-CN.json         // 简体中文
+└── build/                     // 工具生成的资源声明、清单和构建产物</code></pre>
+        <pre data-region="en"><code>&lt;Your rapp name&gt;/
+├── manifest.json              // App manifest: identity and runtime options
+├── package.json               // npm project, dependencies, and scripts
+├── tsconfig.json              // TypeScript compile and typecheck config
+├── src/
+│   ├── main.ts                // App entry. Export main()
+│   └── ContactCardScene.ts    // Sample UI scene: layout and interaction
+├── res/                       // Package assets: images, files, copy
+│   ├── app_icon.svg           // Default app icon
+│   ├── avatar.svg             // Sample avatar
+│   ├── logo.png               // Sample image
+│   ├── message.txt            // Sample text asset
+│   └── strings/               // Localized strings, one JSON per language
+│       ├── en-US.json         // English, the required fallback
+│       └── zh-CN.json         // Simplified Chinese
+└── build/                     // Generated declarations, manifest, and output</code></pre>
+      </div>
+      <p data-i18n="sc.s4">进入工程目录，安装项目依赖。</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-lang">bash</span>
+          <button type="button" class="copy-btn" data-copy>复制</button>
+        </div>
+        <pre><code>cd HelloWorld
+npm install</code></pre>
+      </div>
+      <p data-i18n="sc.after">到这里，一个最小工程已经能跑起来，模板自带一张镜上卡片示例。接下来进入「调试与打包」：</p>
+      <ul>
+        <li data-i18n="sc.next1">准备调试设备：在 App 内开启开发者模式，选模拟器或眼镜真机。</li>
+        <li data-i18n="sc.next2">热更新调试：改代码即时生效，反复迭代到效果满意。</li>
+        <li data-i18n="sc.next3">打包安装体验：打包成 .rpk，装到手机上看完整版本。</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="debug" data-tab="dev">
+      <h2><span data-i18n="grp.05">调试与打包</span><a class="anchor" href="#debug" aria-label="Anchor">#</a></h2>
+
+      <h3 id="device"><span data-i18n="item.device">准备调试设备</span></h3>
+      <p data-i18n="dbg.lead">模拟器与眼镜真机二选一，同一时刻只能选中一个调试目标。</p>
+      <ul>
+        <li data-i18n-html="dbg.li1">PC 模拟器：先到 <a class="inline-link" href="../emulator/index.html">模拟器下载页</a> 下载与自己系统匹配的版本（Windows / macOS arm64），安装后与手机 App 扫码配对。</li>
+        <li data-i18n="dbg.li2">眼镜真机：先把眼镜固件升级到 ≥ 1.0.7.11，并完成手机与眼镜的蓝牙配对。</li>
+      </ul>
+      <div class="callout">
+        <div class="callout-title">Pairing</div>
+        <p data-i18n="dbg.pair">这里有两种「配对」，不要混用。「设备配对」是 App 与模拟器或眼镜建立连接；「工程连接」是热更新调试时扫码，让 App 与 PC 上的 dev server 建立长连接。两步都需要做。</p>
+      </div>
+      <p data-i18n="dbg.example">下面以 Windows PC + Android App 为例。其他系统组合使用同一流程，只是安装包不同。</p>
+
+      <h3 id="devtool"><span data-i18n="dev.title">开启开发者模式（App 侧）</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="dev.s1">打开已安装的 RayNeo AI App 并登录。点击右上角用户信息入口进入个人中心，在页面下方找到「开发者模式」并打开开关。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/app-profile-entry.png" alt="右上角用户信息入口" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.profile">右上角进入个人中心</figcaption></figure>
+            <figure class="shot"><img src="media/app-devmode-entry.png" alt="个人中心的开发者模式入口" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.devEntry">页面下方的「开发者模式」</figcaption></figure>
+            <figure class="shot"><img src="media/app-devmode-toggle.png" alt="开发者模式开关" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.devToggle">打开开关</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="dev.s2">开启后，个人中心会出现 DevTool 入口。如果当前已配对眼镜，也可以在 Park 模块的「我的」页面找到 DevTool。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/app-devtool-profile.png" alt="个人中心的 DevTool 入口" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.devtoolProfile">个人中心的 DevTool</figcaption></figure>
+            <figure class="shot"><img src="media/app-devtool-park.png" alt="Park 我的页面的 DevTool 入口" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.devtoolPark">Park「我的」页的 DevTool</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n-html="dev.s3">进入 DevTool 滑到页面底部，「眼镜或模拟器管理」用于配对 <a class="inline-link" href="#emulator">选项 A（PC 模拟器）</a> 或 <a class="inline-link" href="#glasses">选项 B（眼镜真机）</a>。已蓝牙配对眼镜时，默认显示当前连接的眼镜。同一时刻只能选中一个设备。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/devtool-device-manage.png" alt="DevTool 底部的眼镜或模拟器管理" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.devtoolManage">DevTool 底部的设备管理</figcaption></figure>
+            <figure class="shot"><img src="media/devmode-device-manage.png" alt="开发者模式页面的眼镜或模拟器管理" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.devmodeManage">开发者模式页也有同一入口</figcaption></figure>
+            <figure class="shot"><img src="media/device-manage-add.png" alt="添加模拟器或添加眼镜" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.addDevice">添加模拟器或眼镜</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="dev.s4">回到 DevTool 顶部，按指引扫码连接工程做热更新调试。之后的开发调试和 .rpk 安装试用都在这个模块里完成。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/devtool-hot-reload.png" alt="DevTool 顶部的工程热更新" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.hotEntry">顶部的「工程热更新」</figcaption></figure>
+            <figure class="shot"><img src="media/devtool-run-debug.png" alt="DevTool 的运行与调试列表" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.runDebug">「运行与调试」功能列表</figcaption></figure>
+          </div>
+        </li>
+      </ol>
+
+      <h3 id="emulator"><span data-i18n="simA.title">选项 A｜PC 模拟器</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="simA.s1">在 PC 上启动模拟器，点击右上角手机图标，弹出配对二维码。在手机 App 的「眼镜或模拟器管理」里选择添加模拟器并扫码，完成设备配对。TCP 连接要求此时 PC 和手机在同一局域网。</p>
+          <div class="shot-row">
+            <figure class="shot is-wide"><img src="media/emu-lite-pair-btn.png" alt="简化版模拟器右上角的手机图标" width="1484" height="989" loading="lazy" /><figcaption data-i18n="shot.liteBtn">简化版：点击右上角手机图标</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/emu-lite-pair-qr.png" alt="简化版模拟器的配对二维码" width="1481" height="953" loading="lazy" /><figcaption data-i18n="shot.liteQr">简化版：弹出配对二维码</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/emu-studio-pair-btn.png" alt="美化版模拟器的连接手机入口" width="1476" height="956" loading="lazy" /><figcaption data-i18n="shot.studioBtn">美化版：点击「查看手机连接」</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/emu-studio-pair-qr.png" alt="美化版模拟器的配对二维码" width="1475" height="958" loading="lazy" /><figcaption data-i18n="shot.studioQr">美化版：弹出配对二维码</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="simA.s2">配对成功后，可以在 App 里点开任意已安装的 rapp，在模拟器中直接体验；也可以进入 DevTool，基于当前工程做热更新调试。</p></li>
+      </ol>
+
+      <h3 id="glasses"><span data-i18n="realB.title">选项 B｜眼镜真机</span></h3>
+      <ol class="steps">
+        <li><p data-i18n-html="realB.s1">真机运行 rapp 依赖眼镜固件。请先升级到 <span class="req-badge">≥ 1.0.7.11</span> 再调试，建议保持最新版本。</p></li>
+        <li>
+          <p data-i18n="realB.s2">眼镜已配对时，默认可直接启动 rapp 或进行热更新调试，在眼镜端打开体验。要切换到模拟器或查看当前配对状态，在已开启开发者模式的前提下，点击 Park 页右上角进入管理。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/device-manage-glasses.png" alt="眼镜或模拟器管理中已连接的眼镜" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.glassesConnected">最近连接中显示已连接的眼镜</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="realB.s3">确认眼镜配对正常后，即可在眼镜上热更新调试，或导入 rapp 后直接体验。</p></li>
+      </ol>
+
+      <h3 id="hot-reload"><span data-i18n="item.hot">热更新调试</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="hot.s1">在工程目录运行开发调试。若检测到多个网络连接，第一个选项选 1-Network，第二个选项选 2-WLAN，后面的选项直接回车跳过。</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">bash</span>
+              <button type="button" class="copy-btn" data-copy>复制</button>
+            </div>
+            <pre><code>npm run dev</code></pre>
+          </div>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/dev-terminal.png" alt="npm run dev 的终端输出" width="1130" height="528" loading="lazy" /><figcaption data-i18n="shot.devTerminal">终端输出：选择网络后启动 dev server，并给出配对页面与配对文本</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="hot.s2">命令成功后，PC 默认浏览器会打开配对页，展示配对信息和二维码。在手机 App 的 DevTool 里点击「扫描工程二维码」，完成工程连接；也可以粘贴终端输出的配对文本，再点「核对工程并连接」。</p>
+          <div class="shot-row is-split">
+            <figure class="shot is-full"><img src="media/dev-pair-page.jpg" alt="浏览器中的工程热更新配对页" width="750" height="919" loading="lazy" /><figcaption data-i18n="shot.pairPage">浏览器打开的工程配对页</figcaption></figure>
+            <figure class="shot"><img src="media/devtool-scan.png" alt="DevTool 扫描工程二维码或粘贴配对文本" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.scan">扫码，或粘贴配对文本后核对连接</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="hot.s3">连接成功后，DevTool 显示「电脑已连接」。点击「工程操作」可以重新运行、停止运行或暂停接收更新。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/devtool-connected.png" alt="DevTool 显示电脑已连接" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.connected">电脑已连接</figcaption></figure>
+            <figure class="shot"><img src="media/devtool-project-ops.png" alt="工程操作页面" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.projectOps">工程操作：运行状态与热更新</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/emu-hot-reload.png" alt="模拟器中运行的 rapp" width="1481" height="953" loading="lazy" /><figcaption data-i18n="shot.emuRunning">模拟器中实时看到运行效果</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="hot.s4">调试期间手机与电脑保持长连接。修改业务代码后，热更新会把结果反映到当前选中的模拟器或眼镜上。</p></li>
+        <li>
+          <p data-i18n="hot.s5">可选：在工程目录安装开发 Skill 和 MCP。默认支持 Codex、Claude Code 和 Cursor。完成后重新打开该工程的 Agent 会话，按客户端提示信任工程并启用 rapp MCP。只配置一种客户端时，追加 --client codex、--client claude 或 --client cursor。</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">bash</span>
+              <button type="button" class="copy-btn" data-copy>复制</button>
+            </div>
+            <pre><code>npx --no-install rapp agent setup</code></pre>
+          </div>
+        </li>
+      </ol>
+
+      <h3 id="package"><span data-i18n="item.pack">Dev 打包安装体验</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="pack.s1">热更新确认效果符合预期后，先检查再打包。建议每次打包前都运行检查，提前排查代码结构问题。</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">bash</span>
+              <button type="button" class="copy-btn" data-copy>复制</button>
+            </div>
+            <pre><code>npm run check
+npm run build</code></pre>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="pack.s2">打包成功后，工程 build 目录下会生成 .rpk 应用包。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/build-rpk.png" alt="build 目录下生成的 rpk 文件" width="1049" height="385" loading="lazy" /><figcaption data-i18n="shot.buildRpk">build 目录下的 .rpk</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="pack.s3">把 .rpk 通过 USB 或其他方式传到手机（从其他渠道获取的 .rpk 请确认来源安全）。Android 建议放在 Download 目录，方便之后搜索。</p></li>
+        <li>
+          <p data-i18n="pack.s4">在 DevTool 的「运行与调试」中点击「导入 RPK」，从文件管理中选中刚传入的 .rpk。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/devtool-import-rpk.png" alt="DevTool 中的导入 RPK" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.importRpk">导入 RPK</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="pack.s5">导入成功后，进入 Park 的「我的」页面，列表会刷新出新导入的应用。当前已配对模拟器或真机时，点击「打开」即可启动应用。</p>
+          <div class="shot-row">
+            <figure class="shot"><img src="media/devtool-enter-park.png" alt="DevTool 中的进入 Park" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.enterPark">从 DevTool 进入 Park</figcaption></figure>
+            <figure class="shot"><img src="media/park-my-apps.png" alt="Park 我的页面中已导入的应用" width="1080" height="2340" loading="lazy" /><figcaption data-i18n="shot.myApps">「我的」页中的已导入应用</figcaption></figure>
+          </div>
+        </li>
+      </ol>
+      <p data-i18n="pack.done">到这里，从建工程、热更新调试到打包装进眼镜，整条链路已经跑通。剩下的就是把想法交给 coding agent，下面这段可以直接粘贴：</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-lang">prompt</span>
+          <button type="button" class="copy-btn" data-copy>复制</button>
+        </div>
+        <pre data-region="zh"><code>用当前工程 API Reference 做一个秒表：眼镜显示计时，手机端可开始、暂停、复位；完成后跑类型检查、打包，并在模拟器上验证。</code></pre>
+        <pre data-region="en"><code>Using this project's API Reference, build a stopwatch. The glasses show the elapsed time. The phone can start, pause, and reset. Then run the type check, pack the app, and verify it in the emulator.</code></pre>
+      </div>
+      <p data-i18n-html="pack.next">这里打出的是 dev 包，只用于个人调试和本地安装。准备上架时，请先按 <a class="inline-link" href="#signing">应用签名与打包</a> 构建 release 包，再到 <a class="inline-link" href="#publish">上架</a> 页签准备材料。</p>
+    </section>
+
+    <section class="doc-section" id="signing" data-tab="dev">
+      <h2><span data-i18n="grp.10">应用签名与打包</span><a class="anchor" href="#signing" aria-label="Anchor">#</a></h2>
+      <p data-i18n-html="sign.lead">前面通过 <code>npm run build</code> 构建的是 dev 包，只适用于个人调试和本地安装，不能直接上架 Park 商店（见 <a class="inline-link" href="#package">Dev 打包安装体验</a>）。如果希望上架 RayNeo Park 商店、分发给更多眼镜用户，需要对应用包签名，并构建 release 包。</p>
+
+      <h3 id="signing-init"><span data-i18n="item.signInit">初始化公私钥</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="sign.s1">每个项目首次构建 release 包时，需要初始化项目公私钥。执行下面的指令后，按提示设置口令（不少于 12 位）并再次确认，项目目录下会生成 .der 后缀的公钥文件。</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">bash</span>
+              <button type="button" class="copy-btn" data-copy>复制</button>
+            </div>
+            <pre><code>rapp signing init --type app-release</code></pre>
+          </div>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/signing-init.png" alt="rapp signing init 的终端输出" width="1155" height="125" loading="lazy" /><figcaption data-i18n="shot.signInit">设置口令后输出公钥文件路径</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="sign.s2">不同项目的公钥需要分别维护，公钥文件与应用包一一对应。私钥口令请自行妥善保管。</p></li>
+      </ol>
+
+      <h3 id="signing-build"><span data-i18n="item.signBuild">构建 release 包</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="sign.s3">公私钥初始化完成后，执行下面的指令，输入上一步设置的口令，即可构建正式签名的 release 包。</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">bash</span>
+              <button type="button" class="copy-btn" data-copy>复制</button>
+            </div>
+            <pre><code>rapp build --mode release</code></pre>
+          </div>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/build-release.png" alt="rapp build --mode release 的终端输出" width="1163" height="149" loading="lazy" /><figcaption data-i18n="shot.buildRelease">release 构建输出签名包路径与签名信息</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="sign.s4">签名包位于 build/signed 目录下，配对的公钥文件（developer-public.spki.der）在项目根目录。两者用于开放平台的上架审核。</p>
+          <div class="shot-row">
+            <figure class="shot is-wide"><img src="media/release-signed-dir.png" alt="build/signed 目录下的签名包" width="504" height="441" loading="lazy" /><figcaption data-i18n="shot.signedDir">build/signed 下的签名包</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/release-public-key.png" alt="项目根目录下的公钥文件" width="545" height="446" loading="lazy" /><figcaption data-i18n="shot.publicKey">项目根目录下的公钥文件</figcaption></figure>
+          </div>
+        </li>
+      </ol>
+      <div class="callout">
+        <div class="callout-title" data-i18n="sign.warnTitle">公钥绑定后不可随意更换</div>
+        <p data-i18n="sign.warn">公钥一经上传雷鸟开放平台并与应用审核绑定，非特殊情况不支持修改。上传审核后请不要再重置口令和公钥，避免开放平台验签及审核失败。</p>
+      </div>
+      <p data-i18n-html="sign.next">拿到 release 包后，切到 <a class="inline-link" href="#publish">上架</a> 页签，按上架流程准备材料并提交审核。</p>
+    </section>
+
+    <section class="doc-section" id="publish" data-tab="publish">
+      <h2><span data-i18n="grp.pub">上架流程</span><a class="anchor" href="#publish" aria-label="Anchor">#</a></h2>
+      <p data-i18n="pub.lead">本地调试通过后，按下面的顺序把应用上架到 RayNeo Park 商店。能否上架只看是否满足「上架标准」；质量分级决定推荐力度，不影响上架结果。</p>
+      <ol class="steps">
+        <li>
+          <strong data-i18n="pub.s1t">构建 release 包</strong>
+          <p data-i18n-html="pub.s1b">dev 包不能上架。先按「开发」页签中的 <a class="inline-link" href="#signing">应用签名与打包</a> 初始化公私钥，构建签名的 release 包，并准备好配对的公钥文件。</p>
+        </li>
+        <li>
+          <strong data-i18n="pub.s2t">对照标准准备材料</strong>
+          <p data-i18n-html="pub.s2b">按 <a class="inline-link" href="#store">上架标准</a> 准备商店展示信息、图标、详情配图和隐私政策，提交前过一遍 <a class="inline-link" href="#store-checklist">提交前自检</a>。</p>
+        </li>
+        <li>
+          <strong data-i18n="pub.s3t">提交审核</strong>
+          <p data-i18n-html="pub.s3b">在开放平台完成注册和 App 帐号认证后，<a class="inline-link" href="#platform-new-app">新建应用</a>，提交 release 包、公钥和上架材料。审核结果的判定方式见 <a class="inline-link" href="#store-reject">驳回判定</a>。之后的迭代和下架也在开放平台操作，见 <a class="inline-link" href="#platform">开放平台操作</a>。</p>
+        </li>
+        <li>
+          <strong data-i18n="pub.s4t">质量分级与推荐</strong>
+          <p data-i18n-html="pub.s4b">上架后，平台按七个维度评定合格、良好或精选，并据此决定榜单与推荐位，见 <a class="inline-link" href="#quality">质量分级</a>。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="platform" data-tab="publish">
+      <h2><span data-i18n="grp.platform">开放平台操作</span><a class="anchor" href="#platform" aria-label="Anchor">#</a></h2>
+      <p data-i18n-html="plat.lead">应用的提交、更新和下架都在 <a class="inline-link" href="/#/console" target="_blank" rel="noopener noreferrer">RayNeo 开放平台</a> 完成。本节按操作顺序介绍：注册登录、App 帐号认证、新建应用、版本更新和下架申请。</p>
+
+      <h3 id="platform-account"><span data-i18n="item.platAccount">注册登录</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="plat.acc1">还没有开放平台帐号时，点击平台右上角的注册入口，按需填写信息并完成注册。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-register.png" alt="开放平台注册页" width="1920" height="879" loading="lazy" /><figcaption data-i18n="shot.platRegister">开放平台注册页</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="plat.acc2">提交注册后，平台会向注册邮箱发送激活邮件。打开邮件中的链接完成激活。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-activate-mail.png" alt="帐号激活邮件" width="1278" height="460" loading="lazy" /><figcaption data-i18n="shot.platMail">帐号激活邮件</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="plat.acc3">激活成功后，回到登录页，用注册的帐号登录。</p></li>
+      </ol>
+
+      <h3 id="platform-verify"><span data-i18n="item.platVerify">App 帐号认证</span></h3>
+      <p data-i18n="plat.verLead">在开放平台提交 rapp 审核前，需要先完成 App 帐号认证，把开放平台帐号与雷鸟AI眼镜 App 帐号绑定。</p>
+      <ol class="steps">
+        <li>
+          <p data-i18n="plat.ver1">登录后点击右上角个人信息进入个人中心，在「身份认证」中找到「app帐号认证」，点击「前往认证」。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-profile-verify.png" alt="个人中心的 app 帐号认证入口" width="1920" height="879" loading="lazy" /><figcaption data-i18n="shot.platProfile">个人中心「身份认证」中的入口</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="plat.ver2">在认证弹窗中，填写你在雷鸟AI眼镜 App 中注册时使用的手机号或邮箱，确认绑定。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-verify-dialog.png" alt="app 帐号认证弹窗" width="1920" height="879" loading="lazy" /><figcaption data-i18n="shot.platDialog">填写 App 帐号绑定的信息</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="plat.verReview">确认绑定后不会立即生效，认证会进入审核，期间状态显示「审核中」。审核结果无论通过与否，都会发送邮件通知，请留意注册邮箱。</p>
+        </li>
+        <li>
+          <p data-i18n="plat.ver3">收到通过的通知后，重新进入个人中心，显示「已认证」即可继续提交应用审核。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-verified.png" alt="app 帐号认证已完成" width="1920" height="879" loading="lazy" /><figcaption data-i18n="shot.platVerified">认证完成</figcaption></figure>
+          </div>
+        </li>
+      </ol>
+
+      <h3 id="platform-new-app"><span data-i18n="item.platNewApp">新建应用</span></h3>
+      <ol class="steps">
+        <li><p data-i18n-html="plat.new1">上架前，先按「开发」页签中的 <a class="inline-link" href="#signing">应用签名与打包</a> 设置应用公私钥，构建正式的 release 包，并准备好配对的公钥文件。</p></li>
+        <li>
+          <p data-i18n="plat.new2">在开放平台「控制台 - Park 应用管理」中点击「新建应用」。这个页面也用于管理你已上架的应用。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-new-app.png" alt="Rapp 应用管理页的新建应用按钮" width="1250" height="749" loading="lazy" /><figcaption data-i18n="shot.platNewApp">Rapp 应用管理：新建应用</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <p data-i18n="plat.new3">按页面提示分两步操作：先填写应用基础信息，再上传应用包和公钥文件并提交审核。</p>
+          <div class="shot-row">
+            <figure class="shot is-wide"><img src="media/platform-app-info.png" alt="新建应用的基础信息表单" width="1206" height="835" loading="lazy" /><figcaption data-i18n="shot.platInfo">第一步：应用基础信息</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/platform-app-package.png" alt="新建应用的应用包上传" width="1194" height="835" loading="lazy" /><figcaption data-i18n="shot.platPackage">第二步：上传应用包与公钥文件</figcaption></figure>
+          </div>
+        </li>
+      </ol>
+      <p data-i18n="plat.newNote">填写时注意以下几点：</p>
+      <ul>
+        <li data-i18n="plat.newN1">应用名称和应用包名在平台内必须唯一，建议使用辨识度高的命名。</li>
+        <li data-i18n-html="plat.newN2">应用图标、商店图标和应用截图需要符合 <a class="inline-link" href="#store-icons">图标规范</a> 与 <a class="inline-link" href="#store-detail">详情配图</a> 的要求，也可以用 <a class="inline-link" href="../samples/index.html">AI Skill</a> 生成合规素材。</li>
+        <li data-i18n-html="plat.newN3">隐私协议要依据应用的实际功能编写，内容与实际功能不一致可能导致审核不通过，见 <a class="inline-link" href="#store-privacy">权限、数据与隐私</a>。</li>
+        <li data-i18n="plat.newN4">应用公钥在首次上传应用包时一并提交，审核通过后不可修改。之后每个版本的 rpk 都必须使用同一签名，平台会用已上传的公钥验签。</li>
+      </ul>
+
+      <h3 id="platform-update"><span data-i18n="item.platUpdate">版本更新</span></h3>
+      <ol class="steps">
+        <li><p data-i18n="plat.upd1">已创建的应用可以在「版本管理」中查看历次提交的审核情况。</p></li>
+        <li>
+          <p data-i18n="plat.upd2">提交新版本时，在版本管理中点击「上传更新包」，后续流程与新建应用一致。基础信息不需要修改时，可以直接点「下一步」上传更新包。</p>
+          <div class="shot-row">
+            <figure class="shot is-full"><img src="media/platform-version-update.png" alt="版本管理页的上传更新包按钮" width="1214" height="750" loading="lazy" /><figcaption data-i18n="shot.platUpdate">版本管理：上传更新包</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="plat.upd3">审核结果会通过邮件发送到开发者信息中关联的邮箱，请留意查收。</p></li>
+      </ol>
+      <p data-i18n="plat.updNote">上传更新包时注意：</p>
+      <ul>
+        <li data-i18n="plat.updN1">应用包名必须与历史版本一致，版本号必须大于最近一次审核通过的版本。</li>
+        <li data-i18n="plat.updN2">应用公钥在创建应用时已经绑定，除特殊情况外不支持修改，更新包的签名必须与之一致。</li>
+      </ul>
+
+      <h3 id="platform-unlist"><span data-i18n="item.platUnlist">下架申请</span></h3>
+      <ol class="steps">
+        <li>
+          <p data-i18n="plat.unl1">已上架的应用如需下架，在应用管理中点击「下架申请」。</p>
+          <div class="shot-row">
+            <figure class="shot is-wide"><img src="media/platform-unlist-list.png" alt="下架申请记录页" width="1220" height="746" loading="lazy" /><figcaption data-i18n="shot.platUnlistList">下架申请记录与审核状态</figcaption></figure>
+            <figure class="shot is-wide"><img src="media/platform-unlist-form.png" alt="下架申请表单" width="1225" height="745" loading="lazy" /><figcaption data-i18n="shot.platUnlistForm">填写下架原因</figcaption></figure>
+          </div>
+        </li>
+        <li><p data-i18n="plat.unl2">系统会自动带入当前已上架版本的信息作为审核依据，你只需补充下架原因。审核通过后，应用将停止向新用户提供下载，已安装的用户不受影响。</p></li>
+        <li><p data-i18n="plat.unl3">审核结果会通过邮件发送到开发者信息中关联的邮箱，请留意查收。</p></li>
+      </ol>
+    </section>
+
+    <section class="doc-section" id="store" data-tab="publish">
+      <h2><span data-i18n="grp.06">上架标准</span><a class="anchor" href="#store" aria-label="Anchor">#</a></h2>
+
+      <h3 id="store-fields"><span data-i18n="item.storeFields">商店展示信息</span></h3>
+      <div data-region="zh">
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>项</th><th>要求</th><th>标记</th></tr></thead>
+            <tbody>
+              <tr><td>应用名称</td><td>中／英商店包各用对应语言；禁止「官方」「第一」「最佳」等不可证实表述</td><td>【必须】</td></tr>
+              <tr><td>一句话简介</td><td>说明核心价值；中英各一份</td><td>【必须】</td></tr>
+              <tr><td>详情介绍</td><td>核心功能与前置条件（手机、联网、账号、眼镜）</td><td>【必须】</td></tr>
+              <tr><td>应用分类</td><td>仅从平台分类表选择（见下表），写入 <code>categoryName</code></td><td>【必须】</td></tr>
+              <tr><td>版本信息</td><td><code>versionName</code> 非空；<code>versionCode</code> 整数递增；非首发须填具体更新说明</td><td>【必须】</td></tr>
+              <tr><td>开发者故事</td><td>每语言包各 1 条，1～50 字（含标点，不写 URL）</td><td>【必须】</td></tr>
+              <tr><td>详情配图</td><td>须提交 <strong>3</strong> 张（上限 3）；禁止设计稿／效果图／商店 UI 装饰字</td><td>【必须】</td></tr>
+              <tr><td>眼镜端验收画面</td><td>目标渲染器完整合成帧（含焦点、弹窗、叠加层）；用作配图前景时须 RGBA 透明底</td><td>【必须】</td></tr>
+              <tr><td>手机端截图</td><td>含 PhoneScene 时须为实际渲染截图；默认不进上架导出包</td><td>【建议】</td></tr>
+              <tr><td>演示视频</td><td>建议真机佩戴视角</td><td>【建议】</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>应用分类【必须】</h4>
+        <p>导出时写中文 <code>name</code>，禁止自造分类。</p>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>id</th><th>categoryName</th><th>English</th></tr></thead>
+            <tbody>
+              <tr><td><code>efficiency_tools</code></td><td>效率工具</td><td>Efficiency Tools</td></tr>
+              <tr><td><code>education_learning</code></td><td>教育学习</td><td>Education &amp; Learning</td></tr>
+              <tr><td><code>sports_health</code></td><td>运动健康</td><td>Sports &amp; Health</td></tr>
+              <tr><td><code>daily_life</code></td><td>日常生活</td><td>Daily Life</td></tr>
+              <tr><td><code>urban_mobility</code></td><td>城市出行</td><td>Urban Mobility</td></tr>
+              <tr><td><code>travel_explore</code></td><td>旅行探索</td><td>Travel &amp; Explore</td></tr>
+              <tr><td><code>outdoor_activities</code></td><td>户外活动</td><td>Outdoor Activities</td></tr>
+              <tr><td><code>ai_agents</code></td><td>AI Agents</td><td>AI Agents</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div data-region="en">
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Item</th><th>Requirement</th><th>Tag</th></tr></thead>
+            <tbody>
+              <tr><td>App name</td><td>Locale-matched for zh/en packages; no unverifiable claims</td><td>[Required]</td></tr>
+              <tr><td>One-line intro</td><td>Core value; separate zh and en copy</td><td>[Required]</td></tr>
+              <tr><td>Detail description</td><td>Features and prerequisites (phone, network, account, glasses)</td><td>[Required]</td></tr>
+              <tr><td>Category</td><td>From the platform list only; write <code>categoryName</code></td><td>[Required]</td></tr>
+              <tr><td>Version</td><td>Non-empty <code>versionName</code>; integer <code>versionCode</code>; specific changelog for non-first releases</td><td>[Required]</td></tr>
+              <tr><td>Developer story</td><td>One per locale package; 1–50 characters; no URLs</td><td>[Required]</td></tr>
+              <tr><td>Detail artwork</td><td>Submit <strong>3</strong> images (max 3); no mockups or store UI chrome text</td><td>[Required]</td></tr>
+              <tr><td>Glasses acceptance frames</td><td>Full compositor frames; RGBA transparent background when used as artwork foreground</td><td>[Required]</td></tr>
+              <tr><td>Phone screenshots</td><td>Actual renders if PhoneScene exists; not required in the export package by default</td><td>[Recommended]</td></tr>
+              <tr><td>Demo video</td><td>On-device first-person recommended</td><td>[Recommended]</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Categories [Required]</h4>
+        <p>Write <code>categoryName</code> using the platform Chinese name string (shown in the Chinese view). Do not invent categories. English labels below are for reference only.</p>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>id</th><th>English</th></tr></thead>
+            <tbody>
+              <tr><td><code>efficiency_tools</code></td><td>Efficiency Tools</td></tr>
+              <tr><td><code>education_learning</code></td><td>Education &amp; Learning</td></tr>
+              <tr><td><code>sports_health</code></td><td>Sports &amp; Health</td></tr>
+              <tr><td><code>daily_life</code></td><td>Daily Life</td></tr>
+              <tr><td><code>urban_mobility</code></td><td>Urban Mobility</td></tr>
+              <tr><td><code>travel_explore</code></td><td>Travel &amp; Explore</td></tr>
+              <tr><td><code>outdoor_activities</code></td><td>Outdoor Activities</td></tr>
+              <tr><td><code>ai_agents</code></td><td>AI Agents</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="store-export"><span data-i18n="item.storeExport">上架材料包</span></h3>
+      <div data-region="zh">
+        <p>默认一次提交 <strong>中、英两套</strong>完整材料包（结构相同，商店文案语言不同）。仅当明确只要单语时，才只交一套，并在交接说明中注明。</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+          <pre><code>export/
+├── zh/{packageName}_{versionName}_{yyyyMMdd}/
+└── en/{packageName}_{versionName}_{yyyyMMdd}/
+    ├── manifest.json
+    ├── cards.json                 ← 至少 1 张开发者故事卡（cardType=2）
+    ├── *.rpk
+    ├── assets/
+    │   ├── icon/store.png         ← 必填 256×256
+    │   ├── icon/override.png      ← 条件必填 60×60
+    │   ├── screenshots/01.png…03.png
+    │   └── ops/card_n_bg.png      ← 可选运营位
+    └── privacy.md                 ← 本语种隐私政策（manifest.privacy = "privacy.md"）</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>优先级</th><th>内容</th><th>规格要点</th></tr></thead>
+            <tbody>
+              <tr><td>必填</td><td>商店图标 <code>store.png</code></td><td>256×256 PNG；App Store 气质面性图标</td></tr>
+              <tr><td>必填</td><td>详情配图 3 张</td><td>PNG；尺寸按当前设备 profile 的 <code>store_detail_hero</code>（默认 338×210，允许 1x／2x）</td></tr>
+              <tr><td>必填</td><td>发布签名 <code>.rpk</code></td><td>见开发页 <a class="inline-link" href="#signing">应用签名与打包</a></td></tr>
+              <tr><td>必填</td><td>开发者故事</td><td><code>cards.json</code> 中 <code>cardType=2</code>，<code>subtitle</code> 1～50 字</td></tr>
+              <tr><td>必填</td><td>隐私政策 <code>privacy.md</code></td><td>每包一份本语种；中文包按「中国大陆」模板，英文包按「海外」模板，见 <a class="inline-link" href="#store-privacy">权限、数据与隐私</a></td></tr>
+              <tr><td>条件</td><td>镜上覆盖图标 <code>override.png</code></td><td>需要独立入口图标时；60×60、白 100%、透明底</td></tr>
+              <tr><td>可选</td><td>精选运营图</td><td>竖图 343:414（推荐 1372×1656）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>图片格式</strong>：PNG；运营竖图允许 JPG／JPEG。禁止 WebP、动图。</li>
+          <li><strong>路径</strong>：一律写包内相对路径；禁止写入 <code>appId</code>、<code>downloadUrl</code> 等系统字段。</li>
+        </ul>
+      </div>
+      <div data-region="en">
+        <p>By default submit <strong>both Chinese and English</strong> complete packages (same structure, locale-matched copy). Single-locale packages are allowed only when explicitly requested and noted in the handoff.</p>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+          <pre><code>export/
+├── zh/{packageName}_{versionName}_{yyyyMMdd}/
+└── en/{packageName}_{versionName}_{yyyyMMdd}/
+    ├── manifest.json
+    ├── cards.json                 ← ≥1 developer-story card (cardType=2)
+    ├── *.rpk
+    ├── assets/
+    │   ├── icon/store.png         ← required 256×256
+    │   ├── icon/override.png      ← conditional 60×60
+    │   ├── screenshots/01.png…03.png
+    │   └── ops/card_n_bg.png      ← optional featured art
+    └── privacy.md                 ← this locale's privacy policy (manifest.privacy = "privacy.md")</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Priority</th><th>Asset</th><th>Spec</th></tr></thead>
+            <tbody>
+              <tr><td>Required</td><td>Store icon <code>store.png</code></td><td>256×256 PNG; App Store–grade filled icon</td></tr>
+              <tr><td>Required</td><td>3 detail images</td><td>PNG; size from current <code>store_detail_hero</code> profile (default 338×210; 1x/2x allowed)</td></tr>
+              <tr><td>Required</td><td>Release-signed <code>.rpk</code></td><td>See <a class="inline-link" href="#signing">App signing and packaging</a> on the Develop tab</td></tr>
+              <tr><td>Required</td><td>Developer story</td><td><code>cardType=2</code> in <code>cards.json</code>; <code>subtitle</code> 1–50 chars</td></tr>
+              <tr><td>Required</td><td>Privacy policy <code>privacy.md</code></td><td>One per package in its own language; zh uses the "Mainland China" template, en the "Overseas" template. See <a class="inline-link" href="#store-privacy">Permissions, data &amp; privacy</a></td></tr>
+              <tr><td>Conditional</td><td>Override icon <code>override.png</code></td><td>When a dedicated entry icon is needed; 60×60, white 100%, transparent</td></tr>
+              <tr><td>Optional</td><td>Featured ops art</td><td>Portrait 343:414 (recommended 1372×1656)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Image format</strong>: PNG; JPG/JPEG allowed for ops portraits. No WebP or animated images.</li>
+          <li><strong>Paths</strong>: package-relative only; do not write system fields such as <code>appId</code> or <code>downloadUrl</code>.</li>
+        </ul>
+      </div>
+
+      <h3 id="store-icons"><span data-i18n="item.storeIcons">图标规范</span></h3>
+      <div data-region="zh">
+        <p>同一应用两套图标：商店面性主视觉 + 线性入口简化版（镜上／手机共用一张）。先做商店版，再提炼线性版。同源须锁定：主隐喻、大轮廓方向、标志性细节相对位置。</p>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>用途</th><th>画布</th><th>形态</th><th>颜色</th></tr></thead>
+            <tbody>
+              <tr><td>商店货架图标</td><td>256×256</td><td>满出血 squircle（圆角约 68 px）；主体落在 214×214 安全区</td><td>应用专属色／渐变；面性符号</td></tr>
+              <tr><td>镜上覆盖／入口图标</td><td>60×60</td><td>线性；主描边 5 px、辅助 3.5 px；图形约 50～56 px</td><td><code>#FFFFFF</code> 100%；透明底</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>禁止</strong></p>
+        <ul>
+          <li>系统线框贴色块当商店图标</li>
+          <li>照片／截图／拟物 3D</li>
+          <li>完整应用名或宣传语</li>
+          <li>先画极简线框再填色升格</li>
+          <li>再拆镜上／手机两套线性图标</li>
+        </ul>
+        <div class="spec-figure-grid">
+          <figure class="spec-figure is-compact">
+            <div class="spec-figure-media"><img src="../assets/store-spec/icon-store-examples.png" alt="商店图标示例条" width="1024" height="657" loading="lazy" /></div>
+            <figcaption>商店图标气质参考：彩色 squircle + 面性符号，完成度对标 App Store。</figcaption>
+          </figure>
+          <figure class="spec-figure is-compact">
+            <div class="spec-figure-media"><img src="../assets/store-spec/icon-linear-examples.png" alt="线性入口图标示例条" width="1024" height="156" loading="lazy" /></div>
+            <figcaption>线性入口示例：白描边、透明底；与商店版隐喻同源、细节更简。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div data-region="en">
+        <p>Two icons per app: a filled store master and a simplified linear entry icon shared by glasses and phone. Design the store icon first, then distill the linear version. Keep metaphor, silhouette direction, and signature detail placement aligned.</p>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Use</th><th>Canvas</th><th>Form</th><th>Color</th></tr></thead>
+            <tbody>
+              <tr><td>Store shelf icon</td><td>256×256</td><td>Full-bleed squircle (~68 px corner); subject inside 214×214 safe area</td><td>App color / gradient; filled glyph</td></tr>
+              <tr><td>Override / entry icon</td><td>60×60</td><td>Linear; 5 px main stroke, 3.5 px detail; glyph ~50–56 px</td><td><code>#FFFFFF</code> 100%; transparent background</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Forbidden</strong></p>
+        <ul>
+          <li>System line icons recolored as store icons</li>
+          <li>Photos, screenshots, or 3D skeuomorphism</li>
+          <li>Full app names or slogans</li>
+          <li>Drawing a line icon first and then “upgrading” it with fill</li>
+          <li>Splitting linear icons into separate glasses and phone variants</li>
+        </ul>
+        <div class="spec-figure-grid">
+          <figure class="spec-figure is-compact">
+            <div class="spec-figure-media"><img src="../assets/store-spec/icon-store-examples.png" alt="Store icon examples" width="1024" height="657" loading="lazy" /></div>
+            <figcaption>Store icon reference: colorful squircle + filled glyph at App Store finish.</figcaption>
+          </figure>
+          <figure class="spec-figure is-compact">
+            <div class="spec-figure-media"><img src="../assets/store-spec/icon-linear-examples.png" alt="Linear entry icon examples" width="1024" height="156" loading="lazy" /></div>
+            <figcaption>Linear entry reference: white strokes on transparency; same metaphor, simpler detail.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <h3 id="store-detail"><span data-i18n="item.storeDetail">详情配图</span></h3>
+      <div data-region="zh">
+        <p>详情配图 = <strong>一张</strong>镜上应用截图（RGBA 透明底）与 <strong>一张</strong>语义最匹配的预设场景底图融合。</p>
+        <ul>
+          <li>禁止用手机图或黑底 RGB 图做前景</li>
+          <li>禁止同一张截图配多张底图批量出图</li>
+          <li>禁止在成图上叠加商店标题、价格或下载按钮</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>项</th><th>要求</th></tr></thead>
+            <tbody>
+              <tr><td>成图尺寸</td><td>当前设备 profile 的 <code>store_detail_hero</code>；默认表面 <code>338×210</code>，允许倍率 1／2／3</td></tr>
+              <tr><td>构图</td><td>场景卡约 610×378；HUD <code>540×220</code> 水平／垂直居中；<code>shot_width_ratio≈0.885</code>，<code>shot_y_ratio=0.5</code>，无圆角裁切、无底板阴影</td></tr>
+              <tr><td>前景</td><td>已确认镜上合成帧，RGBA 透明底</td></tr>
+              <tr><td>背景</td><td>预设场景运营图层（已烤入磨砂 + 40% 压暗，无 HUD）；每张截图只选唯一 <code>scene_id</code></td></tr>
+              <tr><td>张数</td><td>上架提交 3 张；多张 = 多截图／多卖点各自匹配各自底图，不是一张图打多个场景</td></tr>
+              <tr><td>命名</td><td>工作区 <code>{app_id}_{scene_id}_{w}x{h}.png</code>；确认后复制为 <code>assets/screenshots/01.png</code>…<code>03.png</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>场景底图分类</h4>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>场景分类</th><th>scene_id</th><th>适用卖点</th></tr></thead>
+            <tbody>
+              <tr><td>AI智能</td><td><code>ai-smart</code></td><td>AI、助手、Agent</td></tr>
+              <tr><td>实用工具</td><td><code>utility-tools</code></td><td>工具、秒表、提醒、天气</td></tr>
+              <tr><td>效率办公</td><td><code>efficiency-office</code></td><td>办公、会议、提词、纪要</td></tr>
+              <tr><td>资讯阅读</td><td><code>news-reading</code></td><td>资讯、阅读、新闻</td></tr>
+              <tr><td>休闲生活</td><td><code>leisure-life</code></td><td>日常、生活（默认兜底）</td></tr>
+              <tr><td>游戏娱乐</td><td><code>games-entertainment</code></td><td>游戏、娱乐</td></tr>
+              <tr><td>运动健康</td><td><code>sports-health</code></td><td>运动、健康、健身</td></tr>
+              <tr><td>学习教育</td><td><code>study-education</code></td><td>学习、笔记、词典</td></tr>
+              <tr><td>艺术时尚</td><td><code>art-fashion</code></td><td>艺术、时尚、设计</td></tr>
+              <tr><td>交通出行</td><td><code>urban-mobility</code></td><td>出行、导航、骑行</td></tr>
+              <tr><td>金融理财</td><td><code>finance</code></td><td>金融、理财、商务</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="spec-figure is-compact">
+          <div class="spec-figure-media"><img src="../assets/store-spec/detail-scenes-figma.png" alt="场景底图合集示意" width="1024" height="752" loading="lazy" /></div>
+          <figcaption>场景底图参考：已含磨砂压暗的运营图层；fuse 时勿再二次处理背景效果。</figcaption>
+        </figure>
+        <figure class="spec-figure is-compact">
+          <div class="spec-figure-media"><img src="../assets/store-spec/detail-composition-example.png" alt="详情配图构图示例" width="610" height="378" loading="lazy" /></div>
+          <figcaption>构图示例：透明底 HUD 居中叠在场景底图上，对齐场景卡比例（约 610×378）。</figcaption>
+        </figure>
+      </div>
+      <div data-region="en">
+        <p>Detail artwork = <strong>one</strong> glasses app screenshot (RGBA transparent) fused with <strong>one</strong> best-matching preset scene background.</p>
+        <ul>
+          <li>No phone screenshots or opaque black RGB images as the foreground</li>
+          <li>No batch fusing of one screenshot against several backgrounds</li>
+          <li>No store titles, prices, or download buttons overlaid on the result</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Item</th><th>Requirement</th></tr></thead>
+            <tbody>
+              <tr><td>Output size</td><td>Current profile <code>store_detail_hero</code>; default surface <code>338×210</code>; scales 1/2/3 allowed</td></tr>
+              <tr><td>Composition</td><td>Scene card ~610×378; HUD <code>540×220</code> centered; <code>shot_width_ratio≈0.885</code>, <code>shot_y_ratio=0.5</code>; no corner crop, no plate shadow</td></tr>
+              <tr><td>Foreground</td><td>Confirmed glasses compositor frame, RGBA transparent</td></tr>
+              <tr><td>Background</td><td>Preset scene ops layer (frost + 40% dim baked in, no HUD); one <code>scene_id</code> per screenshot</td></tr>
+              <tr><td>Count</td><td>Submit 3; multiple images mean multiple screenshots/value props, each with its own background</td></tr>
+              <tr><td>Naming</td><td>Workspace <code>{app_id}_{scene_id}_{w}x{h}.png</code>; after approval copy to <code>assets/screenshots/01.png</code>…<code>03.png</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Scene backgrounds</h4>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Scene category</th><th>scene_id</th><th>Best for</th></tr></thead>
+            <tbody>
+              <tr><td>AI Smart</td><td><code>ai-smart</code></td><td>AI, assistant, Agent</td></tr>
+              <tr><td>Utility Tools</td><td><code>utility-tools</code></td><td>Tools, timer, reminder, weather</td></tr>
+              <tr><td>Efficiency &amp; Office</td><td><code>efficiency-office</code></td><td>Office, meeting, teleprompter</td></tr>
+              <tr><td>News &amp; Reading</td><td><code>news-reading</code></td><td>News, reading</td></tr>
+              <tr><td>Leisure &amp; Life</td><td><code>leisure-life</code></td><td>Daily life (fallback)</td></tr>
+              <tr><td>Games &amp; Entertainment</td><td><code>games-entertainment</code></td><td>Games, entertainment</td></tr>
+              <tr><td>Sports &amp; Health</td><td><code>sports-health</code></td><td>Sports, health, fitness</td></tr>
+              <tr><td>Study &amp; Education</td><td><code>study-education</code></td><td>Study, notes, dictionary</td></tr>
+              <tr><td>Art &amp; Fashion</td><td><code>art-fashion</code></td><td>Art, fashion, design</td></tr>
+              <tr><td>Urban Mobility</td><td><code>urban-mobility</code></td><td>Transit, navigation, cycling</td></tr>
+              <tr><td>Finance</td><td><code>finance</code></td><td>Finance, business</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="spec-figure is-compact">
+          <div class="spec-figure-media"><img src="../assets/store-spec/detail-scenes-figma.png" alt="Scene background set" width="1024" height="752" loading="lazy" /></div>
+          <figcaption>Scene backgrounds with frost/dim baked in; do not re-process backgrounds during fuse.</figcaption>
+        </figure>
+        <figure class="spec-figure is-compact">
+          <div class="spec-figure-media"><img src="../assets/store-spec/detail-composition-example.png" alt="Detail artwork composition example" width="610" height="378" loading="lazy" /></div>
+          <figcaption>Composition example: transparent HUD centered on the scene card (~610×378).</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="store-ops"><span data-i18n="item.storeOps">精选运营图</span></h3>
+      <div data-region="zh">
+        <p>仅在应用获得精选或运营位时提交，整体气质对标 App Store「Today／精选」大图。</p>
+        <ul>
+          <li><strong>画面</strong>：单一强焦点、有设计的光影、预留标题区。</li>
+          <li><strong>图内禁止</strong>：文字、Logo、UI 界面元素、卡片边框、渐变蒙层。</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>项</th><th>要求</th></tr></thead>
+            <tbody>
+              <tr><td>比例／尺寸</td><td>竖图 <strong>343:414</strong>；推荐 <strong>1372×1656</strong></td></tr>
+              <tr><td>类型</td><td>人物精选 P／产品英雄 G／微距 M／环境叙事 E／过肩 V／抽象隐喻 A／功能彩绘 F（F 无人无眼镜）</td></tr>
+              <tr><td>眼镜出镜</td><td>旋钮 + 银色短条仅在佩戴者<strong>右</strong>镜腿顶面近铰链；有人时必须右脸／右耳朝镜头</td></tr>
+              <tr><td>多卡</td><td>类型与风格配方尽量不重复；须扣本应用卖点</td></tr>
+              <tr><td>导出落点</td><td><code>assets/ops/card_{n}_bg.png</code>，并在 <code>cards.json</code> 引用</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="spec-figure is-portrait">
+          <div class="spec-figure-media"><img src="../assets/store-spec/ops-featured-example.png" alt="精选运营图气质参考" width="343" height="414" loading="lazy" /></div>
+          <figcaption>精选运营图气质下限参考：主体明确、光线有设计、上半或一侧留字区；不是库存街拍。</figcaption>
+        </figure>
+      </div>
+      <div data-region="en">
+        <p>Submit only when the app has been given a Featured or ops slot; the overall feel should match App Store Today / Featured hero art.</p>
+        <ul>
+          <li><strong>Frame</strong>: one strong focal subject, designed lighting, a clear title area.</li>
+          <li><strong>Never in-image</strong>: text, logos, UI chrome, card frames, or gradient overlays.</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Item</th><th>Requirement</th></tr></thead>
+            <tbody>
+              <tr><td>Aspect / size</td><td>Portrait <strong>343:414</strong>; recommended <strong>1372×1656</strong></td></tr>
+              <tr><td>Types</td><td>People P / product hero G / macro M / environment E / over-shoulder V / abstract A / function graphic F (F: no people, no glasses)</td></tr>
+              <tr><td>Glasses in frame</td><td>Dial + silver bar only on wearer’s <strong>right</strong> temple near the hinge; people shots must show right profile / right ear to camera</td></tr>
+              <tr><td>Multiple cards</td><td>Vary type and style recipe; must sell this app’s value</td></tr>
+              <tr><td>Export path</td><td><code>assets/ops/card_{n}_bg.png</code>, referenced from <code>cards.json</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="spec-figure is-portrait">
+          <div class="spec-figure-media"><img src="../assets/store-spec/ops-featured-example.png" alt="Featured ops art quality floor" width="343" height="414" loading="lazy" /></div>
+          <figcaption>Featured art quality floor: clear subject, designed light, clean title area — not flat stock photography.</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="store-developer"><span data-i18n="item.storeDeveloper">开发者主体</span></h3>
+      <div data-region="zh">
+        <ul>
+          <li>主体名称、资质证明、备案信息</li>
+          <li>技术联系人与应急联系方式</li>
+          <li>隐私政策链接、用户协议链接</li>
+          <li>自有云端服务：须声明下线／变更通知机制</li>
+        </ul>
+      </div>
+      <div data-region="en">
+        <ul>
+          <li>Legal entity name, credentials, and filing information</li>
+          <li>Technical contact and emergency contact</li>
+          <li>Privacy policy URL and user agreement URL</li>
+          <li>Self-hosted cloud services: downtime/change notification mechanism required</li>
+        </ul>
+      </div>
+
+      <h3 id="store-privacy"><span data-i18n="item.storePrivacy">权限、数据与隐私</span></h3>
+      <div data-region="zh">
+        <p>提交前请确认应用具备以下内容，具体接口用法见 <a class="inline-link" href="../api/index.html">API 参考</a>。</p>
+        <ul>
+          <li><strong>权限</strong>：在首次使用相关能力时向用户申请，说明用途；用户拒绝或撤销授权后，应用仍能正常退出或降级使用。</li>
+          <li><strong>网络</strong>：应用访问的所有域名都已在 <code>networkHosts</code> 中声明。</li>
+          <li><strong>数据</strong>：说明收集哪些数据、用于什么、存在哪里、保存多久；涉及云端处理、数据出境或第三方 SDK 时须告知用户。</li>
+          <li><strong>隐私政策</strong>：每个语言包附一份本语种隐私政策，内容与应用实际行为一致，并留有开发者联系方式。中文包按雷鸟开放平台「中国大陆」模板，英文包按「海外」模板。</li>
+          <li><strong>用户告知与确认</strong>：录音、采集等行为有明确提示；支付、删除、发送等关键操作执行前须让用户确认，并可取消。</li>
+          <li><strong>如实描述</strong>：不宣称设备不具备的能力，不收集宿主账号凭据，不在代码中保存服务密钥。</li>
+        </ul>
+      </div>
+      <div data-region="en">
+        <p>Before submitting, make sure your app has the following. See the <a class="inline-link" href="../api/index.html">API reference</a> for how to use the related APIs.</p>
+        <ul>
+          <li><strong>Permissions</strong>: request them when the related capability is first used and explain why; if the user denies or revokes access, the app still exits or degrades gracefully.</li>
+          <li><strong>Network</strong>: every host the app contacts is declared in <code>networkHosts</code>.</li>
+          <li><strong>Data</strong>: state what data you collect, why, where it is stored, and for how long; tell users about cloud processing, cross-border transfers, or third-party SDKs.</li>
+          <li><strong>Privacy policy</strong>: each locale package includes a privacy policy in its own language that matches what the app actually does and lists a developer contact. The zh package follows the RayNeo Open Platform "Mainland China" template; the en package follows the "Overseas" template.</li>
+          <li><strong>Notice and confirmation</strong>: recording and data capture are clearly indicated; key actions such as paying, deleting, or sending need user confirmation and can be cancelled.</li>
+          <li><strong>Honest claims</strong>: do not claim capabilities the device lacks, do not collect host account credentials, and do not store service keys in code.</li>
+        </ul>
+      </div>
+
+      <h3 id="store-reject"><span data-i18n="item.storeReject">驳回判定</span></h3>
+      <div data-region="zh">
+        <p>审核结果分为以下几类：</p>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>结果</th><th>适用情况</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>直接驳回</td><td>违反安全、隐私要求，或材料不真实</td><td>修改后重新提交</td></tr>
+              <tr><td>驳回需修改</td><td>不符合设计规范，或材料不全</td><td>按驳回说明修改后重新提交</td></tr>
+              <tr><td>提请注意</td><td>体验或运营方面的问题</td><td>可以上架，建议在下一版本改进</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>常见的直接驳回原因：</p>
+        <ul>
+          <li><strong>签名与包体</strong>：未使用发布签名、自检未通过，或超出包体上限</li>
+          <li><strong>界面规范</strong>：眼镜端颜色、字号、安全区不合规，或存在无法退出的状态</li>
+          <li><strong>隐私与安全</strong>：未经提示采集数据、关键操作无确认、访问未声明域名、在眼镜端完整显示敏感信息</li>
+          <li><strong>材料真实性</strong>：截图不是真实画面，或宣称设备不具备的能力</li>
+        </ul>
+      </div>
+      <div data-region="en">
+        <p>Review results fall into these categories:</p>
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Result</th><th>When it applies</th><th>What to do</th></tr></thead>
+            <tbody>
+              <tr><td>Rejected</td><td>Safety or privacy violations, or materials that are not genuine</td><td>Fix and resubmit</td></tr>
+              <tr><td>Rejected, changes required</td><td>Design guideline violations or incomplete materials</td><td>Fix as described in the rejection notice and resubmit</td></tr>
+              <tr><td>Noted</td><td>Experience or operations issues</td><td>Can be published; improve in the next version</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Common reasons for rejection:</p>
+        <ul>
+          <li><strong>Signing and package</strong>: not release-signed, failed self-check, or over the package size limit</li>
+          <li><strong>UI guidelines</strong>: glasses colors, type size, or safe area not compliant, or a state the user cannot exit</li>
+          <li><strong>Privacy and safety</strong>: capturing data without notice, key actions without confirmation, contacting undeclared hosts, or showing sensitive information in full on the glasses</li>
+          <li><strong>Genuine materials</strong>: screenshots that are not real, or claims of capabilities the device lacks</li>
+        </ul>
+      </div>
+
+      <h3 id="store-checklist"><span data-i18n="item.storeChecklist">提交前自检</span></h3>
+      <div data-region="zh">
+        <ul>
+          <li>GlassesScene：540×220；安全区内；PhoneScene 独立设计</li>
+          <li>颜色／透明度合规；合成帧含焦点、弹窗、叠加层</li>
+          <li>字号与层级合规；节点可聚焦；界面内有返回／取消／退出</li>
+          <li>显示状态与通知优先级明确；异常恢复齐全</li>
+          <li><code>npm run check</code> 零错误；构建、结构、合成帧、真机证据分列</li>
+          <li>清单、Scene、<code>networkHosts</code>、包限制、发布签名通过自检</li>
+          <li>默认已备齐中／英两套 export；每包含 <code>store.png</code>、3 张详情配图、开发者故事、本语种 <code>privacy.md</code>、发布签名 <code>.rpk</code></li>
+          <li>图标尺寸与风格达标；详情配图尺寸／场景匹配正确；有运营位时竖图为 343:414</li>
+        </ul>
+      </div>
+      <div data-region="en">
+        <ul>
+          <li>GlassesScene: 540×220; inside safe area; PhoneScene designed separately</li>
+          <li>Color/opacity compliant; compositor frames include focus, dialogs, overlays</li>
+          <li>Type levels compliant; nodes focusable; in-UI back/cancel/exit present</li>
+          <li>Display states and notification priority defined; recovery complete</li>
+          <li><code>npm run check</code> clean; build, structure, frames, and on-device evidence recorded separately</li>
+          <li>Manifest, Scene, <code>networkHosts</code>, package limits, and release signature self-check passed</li>
+          <li>zh and en export packages ready by default; each has <code>store.png</code>, 3 detail images, developer story, this locale's <code>privacy.md</code>, and a release-signed <code>.rpk</code></li>
+          <li>Icon size/style correct; detail art size and scene match correct; ops art 343:414 when used</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="doc-section" id="quality" data-tab="publish">
+      <h2><span data-i18n="grp.07">质量分级</span><a class="anchor" href="#quality" aria-label="Anchor">#</a></h2>
+      <div data-region="zh">
+        <p>本节说明应用如何被推荐。平台按下列维度评估应用质量，划分合格、良好、精选。分级不影响上架状态。</p>
+      </div>
+      <div data-region="en">
+        <p>This section describes how apps are recommended. The platform rates quality on the dimensions below into Pass, Good, and Featured. Rating does not change listing status.</p>
+      </div>
+
+      <h3 id="quality-dims"><span data-i18n="item.qualityDims">七个维度</span></h3>
+      <div data-region="zh">
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>维度</th><th>评定内容</th></tr></thead>
+            <tbody>
+              <tr><td>形态适配度</td><td>对眼镜特性的利用程度，如免手操作、抬头即看、与视线或环境绑定、常驻且不打扰</td></tr>
+              <tr><td>一眼可懂</td><td>抬头约 2 秒内可识别当前主题与下一步操作</td></tr>
+              <tr><td>交互成本</td><td>完成核心任务的操作步数，以及路径是否清晰</td></tr>
+              <tr><td>任务闭环</td><td>核心任务从进入到完成可完整走通</td></tr>
+              <tr><td>恢复力</td><td>断网、断连、语音失败、超时、无数据、权限被拒时，有明确提示与可执行的下一步</td></tr>
+              <tr><td>视觉完成度</td><td>对齐、字号层级、用色规范，以及图标与文案的完成度</td></tr>
+              <tr><td>能力诚实</td><td>能力描述与实际一致；不得夸大或虚构「智能」「实时」「AI」等能力</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div data-region="en">
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Dimension</th><th>Criteria</th></tr></thead>
+            <tbody>
+              <tr><td>Form fit</td><td>How well the app uses glasses traits such as hands-free use, glanceability, gaze or environment binding, and persistence without nagging</td></tr>
+              <tr><td>Glanceable</td><td>Current topic and next action recognizable within about 2 seconds</td></tr>
+              <tr><td>Interaction cost</td><td>Steps required for the core task, and whether the path is clear</td></tr>
+              <tr><td>Task closure</td><td>Core task completable from entry through finish</td></tr>
+              <tr><td>Resilience</td><td>Clear prompt and actionable next step on offline, disconnect, speech failure, timeout, empty data, or permission deny</td></tr>
+              <tr><td>Visual finish</td><td>Alignment, type hierarchy, color discipline, and finished icons and copy</td></tr>
+              <tr><td>Capability honesty</td><td>Claims match real capability; no inflated or fabricated “smart”, “realtime”, or “AI” features</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="quality-levels"><span data-i18n="item.qualityLevels">等级与用途</span></h3>
+      <div data-region="zh">
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>等级</th><th>条件</th><th>影响</th></tr></thead>
+            <tbody>
+              <tr><td>合格</td><td>通过上架准入</td><td>正常展示与搜索</td></tr>
+              <tr><td>良好</td><td>多维度表现突出</td><td>分类榜单候选；搜索加权</td></tr>
+              <tr><td>精选</td><td>编辑从良好及以上挑选</td><td>首页推荐、专题收录</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>精选不设分数线；须先达到良好及以上。</li>
+          <li>不公布数值分数与权重；反馈仅说明偏弱维度与观察依据。</li>
+          <li>不纳入分级：公司规模、品牌知名度、下载量、评分数、功能数量。</li>
+        </ul>
+      </div>
+      <div data-region="en">
+        <div class="table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Level</th><th>Condition</th><th>Effect</th></tr></thead>
+            <tbody>
+              <tr><td>Pass</td><td>Listing admission cleared</td><td>Normal display and search</td></tr>
+              <tr><td>Good</td><td>Strong across multiple dimensions</td><td>Category chart candidate; search boost</td></tr>
+              <tr><td>Featured</td><td>Editorial pick from Good and above</td><td>Home recommendation and featured collections</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>Featured has no score line; Good or above is required.</li>
+          <li>Numeric scores and weights are not published; feedback names weak dimensions and evidence only.</li>
+          <li>Excluded from rating: company size, brand fame, downloads, ratings count, feature count.</li>
+        </ul>
+      </div>
+    </section>
+
+    <nav class="doc-pager" aria-label="Adjacent pages" data-tab="dev">
+      <a class="pager-card" href="../index.html">
+        <span class="pager-dir" data-i18n="pager.prevLabel">← 上一篇</span>
+        <span class="pager-title" data-i18n="pager.prevTitle">返回 RayNeo Park 首页</span>
+      </a>
+      <a class="pager-card is-next" href="#publish" data-goto-tab="publish">
+        <span class="pager-dir" data-i18n="pager.nextLabel">下一篇 →</span>
+        <span class="pager-title" data-i18n="pager.toPublish">上架：上架流程</span>
+      </a>
+    </nav>
+    <nav class="doc-pager" aria-label="Adjacent pages" data-tab="publish">
+      <a class="pager-card" href="#glossary" data-goto-tab="dev">
+        <span class="pager-dir" data-i18n="pager.prevLabel">← 上一篇</span>
+        <span class="pager-title" data-i18n="pager.toDev">开发：名词解释</span>
+      </a>
+      <a class="pager-card is-next" href="../api/index.html">
+        <span class="pager-dir" data-i18n="pager.nextLabel">下一篇 →</span>
+        <span class="pager-title" data-i18n="pager.nextTitle">API 参考</span>
+      </a>
+    </nav>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title" data-i18n="toc.title">本页目录</div>
+    <ul class="toc-list" id="tocList"></ul>
+  </aside>
+</div>
+
+<script>
+  (function () {
+    document.querySelectorAll('.nav-group-btn').forEach((btn) => {
+      btn.addEventListener('click', () => btn.parentElement.classList.toggle('is-collapsed'));
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => sidebar.classList.toggle('is-open'));
+      sidebar.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => sidebar.classList.remove('is-open'));
+      });
+    }
+
+    const searchInput = document.getElementById('docSearch');
+    const navItems = [...document.querySelectorAll('.nav-group-list li')];
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        navItems.forEach((li) => {
+          li.classList.toggle('is-filtered-out', Boolean(q) && !li.textContent.toLowerCase().includes(q));
+        });
+        if (q) document.querySelectorAll('.nav-group').forEach((g) => g.classList.remove('is-collapsed'));
+      });
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const block = btn.closest('.code-block');
+        const visible = [...block.querySelectorAll('pre')].find((pre) => pre.offsetParent !== null) || block.querySelector('pre');
+        const lang = document.documentElement.dataset.lang || 'zh';
+        navigator.clipboard?.writeText(visible.innerText).catch(() => {});
+        btn.textContent = lang === 'en' ? 'Copied' : '已复制';
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          btn.textContent = lang === 'en' ? 'Copy' : '复制';
+          btn.classList.remove('is-copied');
+        }, 1600);
+      });
+    });
+
+    // 本页目录与左侧导航同源：按分组克隆，保证条目、顺序与 i18n 键一致
+    const tocList = document.getElementById('tocList');
+    document.querySelectorAll('#sidebar .nav-group[data-tab]').forEach((group) => {
+      const tab = group.dataset.tab;
+      const label = group.querySelector('.nav-group-btn [data-i18n]');
+      if (label) {
+        const head = document.createElement('li');
+        head.className = 'toc-group';
+        head.dataset.tab = tab;
+        head.append(label.cloneNode(true));
+        tocList.append(head);
+      }
+      group.querySelectorAll('.nav-group-list a').forEach((a) => {
+        const li = document.createElement('li');
+        li.dataset.tab = tab;
+        const link = a.cloneNode(true);
+        link.classList.remove('is-current');
+        li.append(link);
+        tocList.append(li);
+      });
+    });
+
+    const tocLinks = [...document.querySelectorAll('#tocList a')];
+    const navLinks = [...document.querySelectorAll('.nav-group-list a')];
+    let sections = [];
+    let currentTab = null;
+
+    function tabOf(id) {
+      const el = id && document.getElementById(id);
+      const host = el && el.closest('section[data-tab]');
+      return host ? host.dataset.tab : null;
+    }
+
+    function setTab(tab) {
+      if (tab !== 'publish') tab = 'dev';
+      currentTab = tab;
+      document.querySelectorAll('[data-tab]').forEach((el) => { el.hidden = el.dataset.tab !== tab; });
+      document.querySelectorAll('[data-tab-btn]').forEach((btn) => {
+        const on = btn.dataset.tabBtn === tab;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
+      sections = tocLinks
+        .filter((a) => !a.closest('li').hidden)
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+      const params = new URLSearchParams(location.search);
+      if (tab === 'publish') params.set('tab', 'publish');
+      else params.delete('tab');
+      const qs = params.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+
+    function openTab(tab) {
+      setTab(tab);
+      if (location.hash) history.pushState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+      updateToc();
+    }
+
+    document.querySelectorAll('[data-tab-btn], [data-goto-tab]').forEach((el) => {
+      el.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        openTab(el.dataset.tabBtn || el.dataset.gotoTab);
+      });
+    });
+
+    function setFocus(id) {
+      if (!id) return;
+      const href = '#' + id;
+      tocLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === href));
+      navLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === href));
+      const current = navLinks.find((a) => a.classList.contains('is-current'));
+      if (current && sidebar) {
+        const rect = current.getBoundingClientRect();
+        const box = sidebar.getBoundingClientRect();
+        if (rect.top < box.top || rect.bottom > box.bottom) {
+          sidebar.scrollTop += rect.top - box.top - 48;
+        }
+      }
+    }
+
+    function updateToc() {
+      let currentId = sections[0]?.id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 110) currentId = sec.id;
+      }
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom && sections.length) currentId = sections[sections.length - 1].id;
+      setFocus(currentId);
+    }
+
+    function jumpTo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const tab = tabOf(id);
+      if (tab && tab !== currentTab) setTab(tab);
+      setFocus(id);
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    }
+
+    [...navLinks, ...tocLinks].forEach((a) => {
+      a.addEventListener('click', (ev) => {
+        const href = a.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        ev.preventDefault();
+        jumpTo(decodeURIComponent(href.slice(1)));
+      });
+    });
+
+    window.addEventListener('scroll', updateToc, { passive: true });
+    window.addEventListener('hashchange', () => {
+      const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+      const el = id && document.getElementById(id);
+      if (el) {
+        const tab = tabOf(id);
+        if (tab && tab !== currentTab) setTab(tab);
+        setFocus(id);
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      } else {
+        updateToc();
+      }
+    });
+
+    window.addEventListener('popstate', () => {
+      if (!location.hash) {
+        setTab(new URLSearchParams(location.search).get('tab'));
+        updateToc();
+      }
+    });
+
+    const initialId = decodeURIComponent(location.hash.replace(/^#/, ''));
+    setTab(tabOf(initialId) || new URLSearchParams(location.search).get('tab'));
+    if (initialId && document.getElementById(initialId)) {
+      requestAnimationFrame(() => document.getElementById(initialId).scrollIntoView({ behavior: 'auto', block: 'start' }));
+    }
+
+    let DICT = null;
+    const langBtns = document.querySelectorAll('[data-set-lang]');
+    function applyLang(lang, persist) {
+      const target = lang === 'en' ? 'en' : 'zh';
+      document.documentElement.dataset.lang = target;
+      document.documentElement.lang = target === 'en' ? 'en' : 'zh-CN';
+      const dict = DICT && DICT[target];
+      if (dict) {
+        if (dict._title) document.title = dict._title;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k] != null) el.textContent = dict[k];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-html');
+          if (dict[k] != null) el.innerHTML = dict[k];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (dict[k] != null) el.placeholder = dict[k];
+        });
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+          if (!btn.classList.contains('is-copied')) btn.textContent = dict._copy || (target === 'en' ? 'Copy' : '复制');
+        });
+      }
+      langBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-set-lang') === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (persist) {
+        try { localStorage.setItem('rayneo_dev_lang', target); } catch (_) {}
+      }
+      syncImages(target);
+      updateToc();
+    }
+
+    // 截图按语言切换：英文优先用 media-en/，缺图时回退中文图
+    const IMG_ALIAS = {
+      'dev-pair-page.jpg': 'dev-pair-page.png'
+    };
+    // 非 media/ 目录下也有英文版的图，单独登记
+    const IMG_EN = {
+      '../assets/store-spec/detail-composition-example.png': 'media-en/detail-composition-example.png'
+    };
+    // 尚无英文版的截图，英文模式也直接用中文图，避免先请求 media-en/ 产生 404
+    const IMG_ZH_ONLY = new Set(['signing-init.png', 'release-signed-dir.png', 'release-public-key.png']);
+    function syncImages(lang) {
+      document.querySelectorAll('img[src]').forEach((img) => {
+        if (!img.dataset.zhSrc) {
+          const cur = img.getAttribute('src') || '';
+          if (cur.indexOf('media/') !== 0 && !IMG_EN[cur]) return;
+          if (IMG_ZH_ONLY.has(cur.slice('media/'.length))) return;
+          img.dataset.zhSrc = cur;
+          img.addEventListener('error', () => {
+            if (img.dataset.zhSrc && img.getAttribute('src') !== img.dataset.zhSrc) {
+              img.setAttribute('src', img.dataset.zhSrc);
+            }
+          });
+        }
+        const zhSrc = img.dataset.zhSrc;
+        if (lang !== 'en') {
+          if (img.getAttribute('src') !== zhSrc) img.setAttribute('src', zhSrc);
+          return;
+        }
+        const enSrc = IMG_EN[zhSrc] ||
+          'media-en/' + (IMG_ALIAS[zhSrc.slice('media/'.length)] || zhSrc.slice('media/'.length));
+        if (img.getAttribute('src') !== enSrc) img.setAttribute('src', enSrc);
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    let initial = params.get('lang');
+    if (initial !== 'en' && initial !== 'zh') {
+      try { initial = localStorage.getItem('rayneo_dev_lang'); } catch (_) {}
+    }
+    if (initial !== 'en' && initial !== 'zh') {
+      // 无显式 ?lang 与用户切换偏好时按环境兜底：海外测试/生产默认英文，国内与本地默认中文（与首页同口径）
+      initial = /^(testopen-hw\.rayneo\.cn|open\.rayneo\.com)$/i.test(window.location.hostname) ? 'en' : 'zh';
+    }
+    applyLang(initial === 'en' ? 'en' : 'zh', false);
+    // 用 <script> 加载文案：file:// 直接打开时 fetch 会被浏览器拦截
+    new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'i18n.js?v=20261211';
+      script.onload = () => resolve(window.__RAYNEO_I18N__ || {});
+      script.onerror = () => reject(new Error('i18n'));
+      document.head.appendChild(script);
+    })
+      .then((data) => { DICT = data; applyLang(document.documentElement.dataset.lang || 'zh', false); })
+      .catch(() => {});
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyLang(btn.getAttribute('data-set-lang'), true));
+    });
+  })();
+</script>
+</body>
+</html>

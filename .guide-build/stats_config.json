@@ -1,0 +1,32 @@
+{
+  "type": "stats",
+  "palette": "sunset",
+  "title": "入门门槛速览：开始前先核对这四项",
+  "subtitle": "全部为官方指南写明的最低要求，不是性能指标",
+  "footer": "来源：雷鸟官方开发指南（2026-12-13 抓取）· 固件版本串为官方页面原文 · Node.js 用 node -v 自查",
+  "data": {
+    "stats": [
+      {
+        "label": "电脑 Node.js 版本",
+        "value": "≥ 24.11",
+        "icon": "zap"
+      },
+      {
+        "label": "调试手机 Android 版本",
+        "value": "≥ 10",
+        "icon": "user"
+      },
+      {
+        "label": "真机眼镜固件（或改用模拟器）",
+        "value": "1.0.7.11",
+        "icon": "target"
+      },
+      {
+        "label": "发布签名口令长度",
+        "value": "≥ 12 位",
+        "icon": "shield"
+      }
+    ]
+  },
+  "output": "docs/雷鸟SDK入门门槛速览.html"
+}

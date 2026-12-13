@@ -1,0 +1,622 @@
+
+开发指南 — RayNeo Park
+ 开发
+ 上架
+ 01名词解释
+ ▾
+术语
+ 02工具集合
+ ▾
+npm 工具
+开发文档
+ 03开发流程
+ ▾
+四步主线
+ 04快速开始
+ ▾
+环境自检
+项目构建
+ 05调试与打包
+ ▾
+准备调试设备
+开启开发者模式
+选项 A｜PC 模拟器
+选项 B｜眼镜真机
+热更新调试
+Dev 打包安装体验
+ 06应用签名与打包
+ ▾
+Dev 包与 release 包
+初始化公私钥
+构建 release 包
+ 01上架流程
+ ▾
+四步上架
+ 02开放平台操作
+ ▾
+注册登录
+App 帐号认证
+新建应用
+版本更新
+下架申请
+ 03上架标准
+ ▾
+商店展示信息
+上架材料包
+图标规范
+详情配图
+精选运营图
+开发者主体
+权限、数据与隐私
+驳回判定
+提交前自检
+ 04质量分级
+ ▾
+分级说明
+七个维度
+等级与用途
+想先用 AI Skill？
+ 查看 AI Skill
+ RayNeo Park
+ /
+ rapp 开发文档
+ /
+ 开发
+ 上架
+rapp 开发文档
+从环境准备、初始化工程、调试打包到签名构建 release 包，基于 RayNeo SDK 开发 iO 眼镜 rapp 的完整流程。
+把 release 包上架到 RayNeo Park 商店：开放平台的提交与更新操作、上架标准，以及质量分级与推荐。
+ rapp SDK
+ TypeScript
+ .rpk
+ 开发
+ 环境、工程、调试与 release 包
+ 上架
+ 平台操作、上架标准与质量分级
+名词解释#
+rapp RayNeo App
+运行于 RayNeo AI App 之上的轻量应用（类小程序），依托宿主应用提供的系统能力完成运行。
+rapp SDK
+雷鸟面向 iO 眼镜系列推出的开发套件，采用 TypeScript 技术栈。开发者可基于 SDK 开放能力，构建各类眼镜端应用。
+rpk rapp Package
+遵循 SDK 规范打包生成的应用安装包，文件后缀为 .rpk，可导入 RayNeo AI App 完成安装与加载运行。
+rapp Skill
+配套 SDK 的开发 Skill，鼓励开发者采用 Vibe Coding 方式，结合该 Skill 实现高效开发。
+RayNeo AI App
+雷鸟 iO 智能眼镜官方配套主控应用，承载系统基础能力，并提供 SDK 运行支撑。
+开发者模式
+用户可在 RayNeo AI App 中开启开发者调试入口，搭配 SDK 进行应用调试。
+模拟器调试
+提供 PC 端仿真模拟器，复刻 iO 眼镜运行环境，用于开发预览与调试。
+真机调试
+设备与 iO 眼镜配对后，可直接在眼镜真机上调试 rapp。要求眼镜固件版本 ≥ 1.0.7.11，并建议保持最新版本。
+工具集合#
+按自己的电脑和手机准备下面几类资源。模拟器的下载见独立的「模拟器下载」页面（/emulator/），不在本指南内提供。请只从官方渠道获取安装包，不要使用来源不明的文件。
+npm 工具
+RayNeo SDK 的 npm 工具建议在线安装，并在整个开发周期内保持更新。
+ bash
+ 复制
+npm install -g @rayneo/rapp-pack
+npm update -g @rayneo/rapp-pack
+开发文档
+本页是开发流程指南。接口说明见本站 API 参考，按中英文参考整理成分章文档，版本变更仍来自 npm 上的 @rayneo/rapp-pack。
+开发流程#
+整条开发主线分四步：环境准备 → 初始化工程 → 准备调试设备 → 调试与体验。
+ 环境准备
+PC 装好 Node.js，手机装好 RayNeo AI App，模拟器或眼镜真机就位。
+ 初始化工程
+用 rapp init 生成工程，再 npm install 安装依赖。
+ 准备调试设备
+在 App 内开启开发者模式，选择模拟器或眼镜真机（二选一）。
+ 调试与体验
+先用热更新调试反复改到满意，再打包成 .rpk 安装到手机上看完整效果。
+系统结构上，PC 负责 IDE 与模拟器，手机 App 承载系统能力，眼镜负责真机显示。
+快速开始#
+环境自检
+确认 PC 已安装 Node.js 24.11 或更高版本。可从 nodejs.org 获取，或让 coding agent 完成安装。
+Android 手机需要 Android 10 或更高版本。
+按自己的设备：手机 App 从上文「工具集合」获取，PC 模拟器请到 模拟器下载页 获取（简化版 / 美化版，支持 Windows 与 macOS）。
+眼镜真机调试前，固件版本需 ≥ 1.0.7.11。
+项目构建
+先打开终端：Windows 用 PowerShell 或 CMD，macOS 用「终端」。以下指令都在终端中输入，当前目录决定工程生成的位置。
+安装并在开发周期内持续更新 RayNeo SDK npm 工具。建议走在线安装。
+ bash
+ 复制
+npm install -g @rayneo/rapp-pack
+npm update -g @rayneo/rapp-pack
+进入你希望放置工程的目录，执行初始化。id 是应用唯一标识，建议带有明显的个人或团队区分，避免包名冲突影响本地安装和后续审核上架。
+ bash
+ 复制
+rapp init <Your rapp name> --id <Your package name>
+rapp init HelloWorld --id com.example.hellorapp
+初始化后的目录由工具生成。不要手动改结构或重命名这些文件。
+ text
+ 复制
+<Your rapp name>/
+├── manifest.json // 应用清单，配置基础信息和运行选项
+├── package.json // npm 工程配置、依赖和构建脚本
+├── tsconfig.json // TypeScript 编译与类型检查配置
+├── src/
+│ ├── main.ts // 应用入口，导出 main() 函数
+│ └── ContactCardScene.ts // UI Scene 示例，定义页面内容和交互
+├── res/ // 包内资源，可添加图片、文件和多语言文案
+│ ├── app_icon.svg // 默认应用图标
+│ ├── avatar.svg // 示例页面头像
+│ ├── logo.png // 示例图片资源
+│ ├── message.txt // 示例文本资源
+│ └── strings/ // 多语言文案，每种语言对应一个 JSON 文件
+│ ├── en-US.json // 英语，必需的默认回退语言
+│ └── zh-CN.json // 简体中文
+└── build/ // 工具生成的资源声明、清单和构建产物
+<Your rapp name>/
+├── manifest.json // App manifest: identity and runtime options
+├── package.json // npm project, dependencies, and scripts
+├── tsconfig.json // TypeScript compile and typecheck config
+├── src/
+│ ├── main.ts // App entry. Export main()
+│ └── ContactCardScene.ts // Sample UI scene: layout and interaction
+├── res/ // Package assets: images, files, copy
+│ ├── app_icon.svg // Default app icon
+│ ├── avatar.svg // Sample avatar
+│ ├── logo.png // Sample image
+│ ├── message.txt // Sample text asset
+│ └── strings/ // Localized strings, one JSON per language
+│ ├── en-US.json // English, the required fallback
+│ └── zh-CN.json // Simplified Chinese
+└── build/ // Generated declarations, manifest, and output
+进入工程目录，安装项目依赖。
+ bash
+ 复制
+cd HelloWorld
+npm install
+到这里，一个最小工程已经能跑起来，模板自带一张镜上卡片示例。接下来进入「调试与打包」：
+准备调试设备：在 App 内开启开发者模式，选模拟器或眼镜真机。
+热更新调试：改代码即时生效，反复迭代到效果满意。
+打包安装体验：打包成 .rpk，装到手机上看完整版本。
+调试与打包#
+准备调试设备
+模拟器与眼镜真机二选一，同一时刻只能选中一个调试目标。
+PC 模拟器：先到 模拟器下载页 下载与自己系统匹配的版本（Windows / macOS arm64），安装后与手机 App 扫码配对。
+眼镜真机：先把眼镜固件升级到 ≥ 1.0.7.11，并完成手机与眼镜的蓝牙配对。
+Pairing
+这里有两种「配对」，不要混用。「设备配对」是 App 与模拟器或眼镜建立连接；「工程连接」是热更新调试时扫码，让 App 与 PC 上的 dev server 建立长连接。两步都需要做。
+下面以 Windows PC + Android App 为例。其他系统组合使用同一流程，只是安装包不同。
+开启开发者模式（App 侧）
+打开已安装的 RayNeo AI App 并登录。点击右上角用户信息入口进入个人中心，在页面下方找到「开发者模式」并打开开关。
+ 右上角进入个人中心
+ 页面下方的「开发者模式」
+ 打开开关
+开启后，个人中心会出现 DevTool 入口。如果当前已配对眼镜，也可以在 Park 模块的「我的」页面找到 DevTool。
+ 个人中心的 DevTool
+ Park「我的」页的 DevTool
+进入 DevTool 滑到页面底部，「眼镜或模拟器管理」用于配对 选项 A（PC 模拟器） 或 选项 B（眼镜真机）。已蓝牙配对眼镜时，默认显示当前连接的眼镜。同一时刻只能选中一个设备。
+ DevTool 底部的设备管理
+ 开发者模式页也有同一入口
+ 添加模拟器或眼镜
+回到 DevTool 顶部，按指引扫码连接工程做热更新调试。之后的开发调试和 .rpk 安装试用都在这个模块里完成。
+ 顶部的「工程热更新」
+ 「运行与调试」功能列表
+选项 A｜PC 模拟器
+在 PC 上启动模拟器，点击右上角手机图标，弹出配对二维码。在手机 App 的「眼镜或模拟器管理」里选择添加模拟器并扫码，完成设备配对。TCP 连接要求此时 PC 和手机在同一局域网。
+ 简化版：点击右上角手机图标
+ 简化版：弹出配对二维码
+ 美化版：点击「查看手机连接」
+ 美化版：弹出配对二维码
+配对成功后，可以在 App 里点开任意已安装的 rapp，在模拟器中直接体验；也可以进入 DevTool，基于当前工程做热更新调试。
+选项 B｜眼镜真机
+真机运行 rapp 依赖眼镜固件。请先升级到 ≥ 1.0.7.11 再调试，建议保持最新版本。
+眼镜已配对时，默认可直接启动 rapp 或进行热更新调试，在眼镜端打开体验。要切换到模拟器或查看当前配对状态，在已开启开发者模式的前提下，点击 Park 页右上角进入管理。
+ 最近连接中显示已连接的眼镜
+确认眼镜配对正常后，即可在眼镜上热更新调试，或导入 rapp 后直接体验。
+热更新调试
+在工程目录运行开发调试。若检测到多个网络连接，第一个选项选 1-Network，第二个选项选 2-WLAN，后面的选项直接回车跳过。
+ bash
+ 复制
+npm run dev
+ 终端输出：选择网络后启动 dev server，并给出配对页面与配对文本
+命令成功后，PC 默认浏览器会打开配对页，展示配对信息和二维码。在手机 App 的 DevTool 里点击「扫描工程二维码」，完成工程连接；也可以粘贴终端输出的配对文本，再点「核对工程并连接」。
+ 浏览器打开的工程配对页
+ 扫码，或粘贴配对文本后核对连接
+连接成功后，DevTool 显示「电脑已连接」。点击「工程操作」可以重新运行、停止运行或暂停接收更新。
+ 电脑已连接
+ 工程操作：运行状态与热更新
+ 模拟器中实时看到运行效果
+调试期间手机与电脑保持长连接。修改业务代码后，热更新会把结果反映到当前选中的模拟器或眼镜上。
+可选：在工程目录安装开发 Skill 和 MCP。默认支持 Codex、Claude Code 和 Cursor。完成后重新打开该工程的 Agent 会话，按客户端提示信任工程并启用 rapp MCP。只配置一种客户端时，追加 --client codex、--client claude 或 --client cursor。
+ bash
+ 复制
+npx --no-install rapp agent setup
+Dev 打包安装体验
+热更新确认效果符合预期后，先检查再打包。建议每次打包前都运行检查，提前排查代码结构问题。
+ bash
+ 复制
+npm run check
+npm run build
+打包成功后，工程 build 目录下会生成 .rpk 应用包。
+ build 目录下的 .rpk
+把 .rpk 通过 USB 或其他方式传到手机（从其他渠道获取的 .rpk 请确认来源安全）。Android 建议放在 Download 目录，方便之后搜索。
+在 DevTool 的「运行与调试」中点击「导入 RPK」，从文件管理中选中刚传入的 .rpk。
+ 导入 RPK
+导入成功后，进入 Park 的「我的」页面，列表会刷新出新导入的应用。当前已配对模拟器或真机时，点击「打开」即可启动应用。
+ 从 DevTool 进入 Park
+ 「我的」页中的已导入应用
+到这里，从建工程、热更新调试到打包装进眼镜，整条链路已经跑通。剩下的就是把想法交给 coding agent，下面这段可以直接粘贴：
+ prompt
+ 复制
+用当前工程 API Reference 做一个秒表：眼镜显示计时，手机端可开始、暂停、复位；完成后跑类型检查、打包，并在模拟器上验证。
+Using this project's API Reference, build a stopwatch. The glasses show the elapsed time. The phone can start, pause, and reset. Then run the type check, pack the app, and verify it in the emulator.
+这里打出的是 dev 包，只用于个人调试和本地安装。准备上架时，请先按 应用签名与打包 构建 release 包，再到 上架 页签准备材料。
+应用签名与打包#
+前面通过 npm run build 构建的是 dev 包，只适用于个人调试和本地安装，不能直接上架 Park 商店（见 Dev 打包安装体验）。如果希望上架 RayNeo Park 商店、分发给更多眼镜用户，需要对应用包签名，并构建 release 包。
+初始化公私钥
+每个项目首次构建 release 包时，需要初始化项目公私钥。执行下面的指令后，按提示设置口令（不少于 12 位）并再次确认，项目目录下会生成 .der 后缀的公钥文件。
+ bash
+ 复制
+rapp signing init --type app-release
+ 设置口令后输出公钥文件路径
+不同项目的公钥需要分别维护，公钥文件与应用包一一对应。私钥口令请自行妥善保管。
+构建 release 包
+公私钥初始化完成后，执行下面的指令，输入上一步设置的口令，即可构建正式签名的 release 包。
+ bash
+ 复制
+rapp build --mode release
+ release 构建输出签名包路径与签名信息
+签名包位于 build/signed 目录下，配对的公钥文件（developer-public.spki.der）在项目根目录。两者用于开放平台的上架审核。
+ build/signed 下的签名包
+ 项目根目录下的公钥文件
+公钥绑定后不可随意更换
+公钥一经上传雷鸟开放平台并与应用审核绑定，非特殊情况不支持修改。上传审核后请不要再重置口令和公钥，避免开放平台验签及审核失败。
+拿到 release 包后，切到 上架 页签，按上架流程准备材料并提交审核。
+上架流程#
+本地调试通过后，按下面的顺序把应用上架到 RayNeo Park 商店。能否上架只看是否满足「上架标准」；质量分级决定推荐力度，不影响上架结果。
+ 构建 release 包
+dev 包不能上架。先按「开发」页签中的 应用签名与打包 初始化公私钥，构建签名的 release 包，并准备好配对的公钥文件。
+ 对照标准准备材料
+按 上架标准 准备商店展示信息、图标、详情配图和隐私政策，提交前过一遍 提交前自检。
+ 提交审核
+在开放平台完成注册和 App 帐号认证后，新建应用，提交 release 包、公钥和上架材料。审核结果的判定方式见 驳回判定。之后的迭代和下架也在开放平台操作，见 开放平台操作。
+ 质量分级与推荐
+上架后，平台按七个维度评定合格、良好或精选，并据此决定榜单与推荐位，见 质量分级。
+开放平台操作#
+应用的提交、更新和下架都在 RayNeo 开放平台 完成。本节按操作顺序介绍：注册登录、App 帐号认证、新建应用、版本更新和下架申请。
+注册登录
+还没有开放平台帐号时，点击平台右上角的注册入口，按需填写信息并完成注册。
+ 开放平台注册页
+提交注册后，平台会向注册邮箱发送激活邮件。打开邮件中的链接完成激活。
+ 帐号激活邮件
+激活成功后，回到登录页，用注册的帐号登录。
+App 帐号认证
+在开放平台提交 rapp 审核前，需要先完成 App 帐号认证，把开放平台帐号与雷鸟AI眼镜 App 帐号绑定。
+登录后点击右上角个人信息进入个人中心，在「身份认证」中找到「app帐号认证」，点击「前往认证」。
+ 个人中心「身份认证」中的入口
+在认证弹窗中，填写你在雷鸟AI眼镜 App 中注册时使用的手机号或邮箱，确认绑定。
+ 填写 App 帐号绑定的信息
+确认绑定后不会立即生效，认证会进入审核，期间状态显示「审核中」。审核结果无论通过与否，都会发送邮件通知，请留意注册邮箱。
+收到通过的通知后，重新进入个人中心，显示「已认证」即可继续提交应用审核。
+ 认证完成
+新建应用
+上架前，先按「开发」页签中的 应用签名与打包 设置应用公私钥，构建正式的 release 包，并准备好配对的公钥文件。
+在开放平台「控制台 - Park 应用管理」中点击「新建应用」。这个页面也用于管理你已上架的应用。
+ Rapp 应用管理：新建应用
+按页面提示分两步操作：先填写应用基础信息，再上传应用包和公钥文件并提交审核。
+ 第一步：应用基础信息
+ 第二步：上传应用包与公钥文件
+填写时注意以下几点：
+应用名称和应用包名在平台内必须唯一，建议使用辨识度高的命名。
+应用图标、商店图标和应用截图需要符合 图标规范 与 详情配图 的要求，也可以用 AI Skill 生成合规素材。
+隐私协议要依据应用的实际功能编写，内容与实际功能不一致可能导致审核不通过，见 权限、数据与隐私。
+应用公钥在首次上传应用包时一并提交，审核通过后不可修改。之后每个版本的 rpk 都必须使用同一签名，平台会用已上传的公钥验签。
+版本更新
+已创建的应用可以在「版本管理」中查看历次提交的审核情况。
+提交新版本时，在版本管理中点击「上传更新包」，后续流程与新建应用一致。基础信息不需要修改时，可以直接点「下一步」上传更新包。
+ 版本管理：上传更新包
+审核结果会通过邮件发送到开发者信息中关联的邮箱，请留意查收。
+上传更新包时注意：
+应用包名必须与历史版本一致，版本号必须大于最近一次审核通过的版本。
+应用公钥在创建应用时已经绑定，除特殊情况外不支持修改，更新包的签名必须与之一致。
+下架申请
+已上架的应用如需下架，在应用管理中点击「下架申请」。
+ 下架申请记录与审核状态
+ 填写下架原因
+系统会自动带入当前已上架版本的信息作为审核依据，你只需补充下架原因。审核通过后，应用将停止向新用户提供下载，已安装的用户不受影响。
+审核结果会通过邮件发送到开发者信息中关联的邮箱，请留意查收。
+上架标准#
+商店展示信息
+ | 项 | 要求 | 标记
+ | 应用名称 | 中／英商店包各用对应语言；禁止「官方」「第一」「最佳」等不可证实表述 | 【必须】
+ | 一句话简介 | 说明核心价值；中英各一份 | 【必须】
+ | 详情介绍 | 核心功能与前置条件（手机、联网、账号、眼镜） | 【必须】
+ | 应用分类 | 仅从平台分类表选择（见下表），写入 categoryName | 【必须】
+ | 版本信息 | versionName 非空；versionCode 整数递增；非首发须填具体更新说明 | 【必须】
+ | 开发者故事 | 每语言包各 1 条，1～50 字（含标点，不写 URL） | 【必须】
+ | 详情配图 | 须提交 3 张（上限 3）；禁止设计稿／效果图／商店 UI 装饰字 | 【必须】
+ | 眼镜端验收画面 | 目标渲染器完整合成帧（含焦点、弹窗、叠加层）；用作配图前景时须 RGBA 透明底 | 【必须】
+ | 手机端截图 | 含 PhoneScene 时须为实际渲染截图；默认不进上架导出包 | 【建议】
+ | 演示视频 | 建议真机佩戴视角 | 【建议】
+应用分类【必须】
+导出时写中文 name，禁止自造分类。
+ | id | categoryName | English
+ | efficiency_tools | 效率工具 | Efficiency Tools
+ | education_learning | 教育学习 | Education & Learning
+ | sports_health | 运动健康 | Sports & Health
+ | daily_life | 日常生活 | Daily Life
+ | urban_mobility | 城市出行 | Urban Mobility
+ | travel_explore | 旅行探索 | Travel & Explore
+ | outdoor_activities | 户外活动 | Outdoor Activities
+ | ai_agents | AI Agents | AI Agents
+ | Item | Requirement | Tag
+ | App name | Locale-matched for zh/en packages; no unverifiable claims | [Required]
+ | One-line intro | Core value; separate zh and en copy | [Required]
+ | Detail description | Features and prerequisites (phone, network, account, glasses) | [Required]
+ | Category | From the platform list only; write categoryName | [Required]
+ | Version | Non-empty versionName; integer versionCode; specific changelog for non-first releases | [Required]
+ | Developer story | One per locale package; 1–50 characters; no URLs | [Required]
+ | Detail artwork | Submit 3 images (max 3); no mockups or store UI chrome text | [Required]
+ | Glasses acceptance frames | Full compositor frames; RGBA transparent background when used as artwork foreground | [Required]
+ | Phone screenshots | Actual renders if PhoneScene exists; not required in the export package by default | [Recommended]
+ | Demo video | On-device first-person recommended | [Recommended]
+Categories [Required]
+Write categoryName using the platform Chinese name string (shown in the Chinese view). Do not invent categories. English labels below are for reference only.
+ | id | English
+ | efficiency_tools | Efficiency Tools
+ | education_learning | Education & Learning
+ | sports_health | Sports & Health
+ | daily_life | Daily Life
+ | urban_mobility | Urban Mobility
+ | travel_explore | Travel & Explore
+ | outdoor_activities | Outdoor Activities
+ | ai_agents | AI Agents
+上架材料包
+默认一次提交 中、英两套完整材料包（结构相同，商店文案语言不同）。仅当明确只要单语时，才只交一套，并在交接说明中注明。
+text复制
+export/
+├── zh/{packageName}_{versionName}_{yyyyMMdd}/
+└── en/{packageName}_{versionName}_{yyyyMMdd}/
+ ├── manifest.json
+ ├── cards.json ← 至少 1 张开发者故事卡（cardType=2）
+ ├── *.rpk
+ ├── assets/
+ │ ├── icon/store.png ← 必填 256×256
+ │ ├── icon/override.png ← 条件必填 60×60
+ │ ├── screenshots/01.png…03.png
+ │ └── ops/card_n_bg.png ← 可选运营位
+ └── privacy.md ← 本语种隐私政策（manifest.privacy = "privacy.md"）
+ | 优先级 | 内容 | 规格要点
+ | 必填 | 商店图标 store.png | 256×256 PNG；App Store 气质面性图标
+ | 必填 | 详情配图 3 张 | PNG；尺寸按当前设备 profile 的 store_detail_hero（默认 338×210，允许 1x／2x）
+ | 必填 | 发布签名 .rpk | 见开发页 应用签名与打包
+ | 必填 | 开发者故事 | cards.json 中 cardType=2，subtitle 1～50 字
+ | 必填 | 隐私政策 privacy.md | 每包一份本语种；中文包按「中国大陆」模板，英文包按「海外」模板，见 权限、数据与隐私
+ | 条件 | 镜上覆盖图标 override.png | 需要独立入口图标时；60×60、白 100%、透明底
+ | 可选 | 精选运营图 | 竖图 343:414（推荐 1372×1656）
+图片格式：PNG；运营竖图允许 JPG／JPEG。禁止 WebP、动图。
+路径：一律写包内相对路径；禁止写入 appId、downloadUrl 等系统字段。
+By default submit both Chinese and English complete packages (same structure, locale-matched copy). Single-locale packages are allowed only when explicitly requested and noted in the handoff.
+textCopy
+export/
+├── zh/{packageName}_{versionName}_{yyyyMMdd}/
+└── en/{packageName}_{versionName}_{yyyyMMdd}/
+ ├── manifest.json
+ ├── cards.json ← ≥1 developer-story card (cardType=2)
+ ├── *.rpk
+ ├── assets/
+ │ ├── icon/store.png ← required 256×256
+ │ ├── icon/override.png ← conditional 60×60
+ │ ├── screenshots/01.png…03.png
+ │ └── ops/card_n_bg.png ← optional featured art
+ └── privacy.md ← this locale's privacy policy (manifest.privacy = "privacy.md")
+ | Priority | Asset | Spec
+ | Required | Store icon store.png | 256×256 PNG; App Store–grade filled icon
+ | Required | 3 detail images | PNG; size from current store_detail_hero profile (default 338×210; 1x/2x allowed)
+ | Required | Release-signed .rpk | See App signing and packaging on the Develop tab
+ | Required | Developer story | cardType=2 in cards.json; subtitle 1–50 chars
+ | Required | Privacy policy privacy.md | One per package in its own language; zh uses the "Mainland China" template, en the "Overseas" template. See Permissions, data & privacy
+ | Conditional | Override icon override.png | When a dedicated entry icon is needed; 60×60, white 100%, transparent
+ | Optional | Featured ops art | Portrait 343:414 (recommended 1372×1656)
+Image format: PNG; JPG/JPEG allowed for ops portraits. No WebP or animated images.
+Paths: package-relative only; do not write system fields such as appId or downloadUrl.
+图标规范
+同一应用两套图标：商店面性主视觉 + 线性入口简化版（镜上／手机共用一张）。先做商店版，再提炼线性版。同源须锁定：主隐喻、大轮廓方向、标志性细节相对位置。
+ | 用途 | 画布 | 形态 | 颜色
+ | 商店货架图标 | 256×256 | 满出血 squircle（圆角约 68 px）；主体落在 214×214 安全区 | 应用专属色／渐变；面性符号
+ | 镜上覆盖／入口图标 | 60×60 | 线性；主描边 5 px、辅助 3.5 px；图形约 50～56 px | #FFFFFF 100%；透明底
+禁止
+系统线框贴色块当商店图标
+照片／截图／拟物 3D
+完整应用名或宣传语
+先画极简线框再填色升格
+再拆镜上／手机两套线性图标
+ 商店图标气质参考：彩色 squircle + 面性符号，完成度对标 App Store。
+ 线性入口示例：白描边、透明底；与商店版隐喻同源、细节更简。
+Two icons per app: a filled store master and a simplified linear entry icon shared by glasses and phone. Design the store icon first, then distill the linear version. Keep metaphor, silhouette direction, and signature detail placement aligned.
+ | Use | Canvas | Form | Color
+ | Store shelf icon | 256×256 | Full-bleed squircle (~68 px corner); subject inside 214×214 safe area | App color / gradient; filled glyph
+ | Override / entry icon | 60×60 | Linear; 5 px main stroke, 3.5 px detail; glyph ~50–56 px | #FFFFFF 100%; transparent background
+Forbidden
+System line icons recolored as store icons
+Photos, screenshots, or 3D skeuomorphism
+Full app names or slogans
+Drawing a line icon first and then “upgrading” it with fill
+Splitting linear icons into separate glasses and phone variants
+ Store icon reference: colorful squircle + filled glyph at App Store finish.
+ Linear entry reference: white strokes on transparency; same metaphor, simpler detail.
+详情配图
+详情配图 = 一张镜上应用截图（RGBA 透明底）与 一张语义最匹配的预设场景底图融合。
+禁止用手机图或黑底 RGB 图做前景
+禁止同一张截图配多张底图批量出图
+禁止在成图上叠加商店标题、价格或下载按钮
+ | 项 | 要求
+ | 成图尺寸 | 当前设备 profile 的 store_detail_hero；默认表面 338×210，允许倍率 1／2／3
+ | 构图 | 场景卡约 610×378；HUD 540×220 水平／垂直居中；shot_width_ratio≈0.885，shot_y_ratio=0.5，无圆角裁切、无底板阴影
+ | 前景 | 已确认镜上合成帧，RGBA 透明底
+ | 背景 | 预设场景运营图层（已烤入磨砂 + 40% 压暗，无 HUD）；每张截图只选唯一 scene_id
+ | 张数 | 上架提交 3 张；多张 = 多截图／多卖点各自匹配各自底图，不是一张图打多个场景
+ | 命名 | 工作区 {app_id}_{scene_id}_{w}x{h}.png；确认后复制为 assets/screenshots/01.png…03.png
+场景底图分类
+ | 场景分类 | scene_id | 适用卖点
+ | AI智能 | ai-smart | AI、助手、Agent
+ | 实用工具 | utility-tools | 工具、秒表、提醒、天气
+ | 效率办公 | efficiency-office | 办公、会议、提词、纪要
+ | 资讯阅读 | news-reading | 资讯、阅读、新闻
+ | 休闲生活 | leisure-life | 日常、生活（默认兜底）
+ | 游戏娱乐 | games-entertainment | 游戏、娱乐
+ | 运动健康 | sports-health | 运动、健康、健身
+ | 学习教育 | study-education | 学习、笔记、词典
+ | 艺术时尚 | art-fashion | 艺术、时尚、设计
+ | 交通出行 | urban-mobility | 出行、导航、骑行
+ | 金融理财 | finance | 金融、理财、商务
+ 场景底图参考：已含磨砂压暗的运营图层；fuse 时勿再二次处理背景效果。
+ 构图示例：透明底 HUD 居中叠在场景底图上，对齐场景卡比例（约 610×378）。
+Detail artwork = one glasses app screenshot (RGBA transparent) fused with one best-matching preset scene background.
+No phone screenshots or opaque black RGB images as the foreground
+No batch fusing of one screenshot against several backgrounds
+No store titles, prices, or download buttons overlaid on the result
+ | Item | Requirement
+ | Output size | Current profile store_detail_hero; default surface 338×210; scales 1/2/3 allowed
+ | Composition | Scene card ~610×378; HUD 540×220 centered; shot_width_ratio≈0.885, shot_y_ratio=0.5; no corner crop, no plate shadow
+ | Foreground | Confirmed glasses compositor frame, RGBA transparent
+ | Background | Preset scene ops layer (frost + 40% dim baked in, no HUD); one scene_id per screenshot
+ | Count | Submit 3; multiple images mean multiple screenshots/value props, each with its own background
+ | Naming | Workspace {app_id}_{scene_id}_{w}x{h}.png; after approval copy to assets/screenshots/01.png…03.png
+Scene backgrounds
+ | Scene category | scene_id | Best for
+ | AI Smart | ai-smart | AI, assistant, Agent
+ | Utility Tools | utility-tools | Tools, timer, reminder, weather
+ | Efficiency & Office | efficiency-office | Office, meeting, teleprompter
+ | News & Reading | news-reading | News, reading
+ | Leisure & Life | leisure-life | Daily life (fallback)
+ | Games & Entertainment | games-entertainment | Games, entertainment
+ | Sports & Health | sports-health | Sports, health, fitness
+ | Study & Education | study-education | Study, notes, dictionary
+ | Art & Fashion | art-fashion | Art, fashion, design
+ | Urban Mobility | urban-mobility | Transit, navigation, cycling
+ | Finance | finance | Finance, business
+ Scene backgrounds with frost/dim baked in; do not re-process backgrounds during fuse.
+ Composition example: transparent HUD centered on the scene card (~610×378).
+精选运营图
+仅在应用获得精选或运营位时提交，整体气质对标 App Store「Today／精选」大图。
+画面：单一强焦点、有设计的光影、预留标题区。
+图内禁止：文字、Logo、UI 界面元素、卡片边框、渐变蒙层。
+ | 项 | 要求
+ | 比例／尺寸 | 竖图 343:414；推荐 1372×1656
+ | 类型 | 人物精选 P／产品英雄 G／微距 M／环境叙事 E／过肩 V／抽象隐喻 A／功能彩绘 F（F 无人无眼镜）
+ | 眼镜出镜 | 旋钮 + 银色短条仅在佩戴者右镜腿顶面近铰链；有人时必须右脸／右耳朝镜头
+ | 多卡 | 类型与风格配方尽量不重复；须扣本应用卖点
+ | 导出落点 | assets/ops/card_{n}_bg.png，并在 cards.json 引用
+ 精选运营图气质下限参考：主体明确、光线有设计、上半或一侧留字区；不是库存街拍。
+Submit only when the app has been given a Featured or ops slot; the overall feel should match App Store Today / Featured hero art.
+Frame: one strong focal subject, designed lighting, a clear title area.
+Never in-image: text, logos, UI chrome, card frames, or gradient overlays.
+ | Item | Requirement
+ | Aspect / size | Portrait 343:414; recommended 1372×1656
+ | Types | People P / product hero G / macro M / environment E / over-shoulder V / abstract A / function graphic F (F: no people, no glasses)
+ | Glasses in frame | Dial + silver bar only on wearer’s right temple near the hinge; people shots must show right profile / right ear to camera
+ | Multiple cards | Vary type and style recipe; must sell this app’s value
+ | Export path | assets/ops/card_{n}_bg.png, referenced from cards.json
+ Featured art quality floor: clear subject, designed light, clean title area — not flat stock photography.
+开发者主体
+主体名称、资质证明、备案信息
+技术联系人与应急联系方式
+隐私政策链接、用户协议链接
+自有云端服务：须声明下线／变更通知机制
+Legal entity name, credentials, and filing information
+Technical contact and emergency contact
+Privacy policy URL and user agreement URL
+Self-hosted cloud services: downtime/change notification mechanism required
+权限、数据与隐私
+提交前请确认应用具备以下内容，具体接口用法见 API 参考。
+权限：在首次使用相关能力时向用户申请，说明用途；用户拒绝或撤销授权后，应用仍能正常退出或降级使用。
+网络：应用访问的所有域名都已在 networkHosts 中声明。
+数据：说明收集哪些数据、用于什么、存在哪里、保存多久；涉及云端处理、数据出境或第三方 SDK 时须告知用户。
+隐私政策：每个语言包附一份本语种隐私政策，内容与应用实际行为一致，并留有开发者联系方式。中文包按雷鸟开放平台「中国大陆」模板，英文包按「海外」模板。
+用户告知与确认：录音、采集等行为有明确提示；支付、删除、发送等关键操作执行前须让用户确认，并可取消。
+如实描述：不宣称设备不具备的能力，不收集宿主账号凭据，不在代码中保存服务密钥。
+Before submitting, make sure your app has the following. See the API reference for how to use the related APIs.
+Permissions: request them when the related capability is first used and explain why; if the user denies or revokes access, the app still exits or degrades gracefully.
+Network: every host the app contacts is declared in networkHosts.
+Data: state what data you collect, why, where it is stored, and for how long; tell users about cloud processing, cross-border transfers, or third-party SDKs.
+Privacy policy: each locale package includes a privacy policy in its own language that matches what the app actually does and lists a developer contact. The zh package follows the RayNeo Open Platform "Mainland China" template; the en package follows the "Overseas" template.
+Notice and confirmation: recording and data capture are clearly indicated; key actions such as paying, deleting, or sending need user confirmation and can be cancelled.
+Honest claims: do not claim capabilities the device lacks, do not collect host account credentials, and do not store service keys in code.
+驳回判定
+审核结果分为以下几类：
+ | 结果 | 适用情况 | 处理
+ | 直接驳回 | 违反安全、隐私要求，或材料不真实 | 修改后重新提交
+ | 驳回需修改 | 不符合设计规范，或材料不全 | 按驳回说明修改后重新提交
+ | 提请注意 | 体验或运营方面的问题 | 可以上架，建议在下一版本改进
+常见的直接驳回原因：
+签名与包体：未使用发布签名、自检未通过，或超出包体上限
+界面规范：眼镜端颜色、字号、安全区不合规，或存在无法退出的状态
+隐私与安全：未经提示采集数据、关键操作无确认、访问未声明域名、在眼镜端完整显示敏感信息
+材料真实性：截图不是真实画面，或宣称设备不具备的能力
+Review results fall into these categories:
+ | Result | When it applies | What to do
+ | Rejected | Safety or privacy violations, or materials that are not genuine | Fix and resubmit
+ | Rejected, changes required | Design guideline violations or incomplete materials | Fix as described in the rejection notice and resubmit
+ | Noted | Experience or operations issues | Can be published; improve in the next version
+Common reasons for rejection:
+Signing and package: not release-signed, failed self-check, or over the package size limit
+UI guidelines: glasses colors, type size, or safe area not compliant, or a state the user cannot exit
+Privacy and safety: capturing data without notice, key actions without confirmation, contacting undeclared hosts, or showing sensitive information in full on the glasses
+Genuine materials: screenshots that are not real, or claims of capabilities the device lacks
+提交前自检
+GlassesScene：540×220；安全区内；PhoneScene 独立设计
+颜色／透明度合规；合成帧含焦点、弹窗、叠加层
+字号与层级合规；节点可聚焦；界面内有返回／取消／退出
+显示状态与通知优先级明确；异常恢复齐全
+npm run check 零错误；构建、结构、合成帧、真机证据分列
+清单、Scene、networkHosts、包限制、发布签名通过自检
+默认已备齐中／英两套 export；每包含 store.png、3 张详情配图、开发者故事、本语种 privacy.md、发布签名 .rpk
+图标尺寸与风格达标；详情配图尺寸／场景匹配正确；有运营位时竖图为 343:414
+GlassesScene: 540×220; inside safe area; PhoneScene designed separately
+Color/opacity compliant; compositor frames include focus, dialogs, overlays
+Type levels compliant; nodes focusable; in-UI back/cancel/exit present
+Display states and notification priority defined; recovery complete
+npm run check clean; build, structure, frames, and on-device evidence recorded separately
+Manifest, Scene, networkHosts, package limits, and release signature self-check passed
+zh and en export packages ready by default; each has store.png, 3 detail images, developer story, this locale's privacy.md, and a release-signed .rpk
+Icon size/style correct; detail art size and scene match correct; ops art 343:414 when used
+质量分级#
+本节说明应用如何被推荐。平台按下列维度评估应用质量，划分合格、良好、精选。分级不影响上架状态。
+This section describes how apps are recommended. The platform rates quality on the dimensions below into Pass, Good, and Featured. Rating does not change listing status.
+七个维度
+ | 维度 | 评定内容
+ | 形态适配度 | 对眼镜特性的利用程度，如免手操作、抬头即看、与视线或环境绑定、常驻且不打扰
+ | 一眼可懂 | 抬头约 2 秒内可识别当前主题与下一步操作
+ | 交互成本 | 完成核心任务的操作步数，以及路径是否清晰
+ | 任务闭环 | 核心任务从进入到完成可完整走通
+ | 恢复力 | 断网、断连、语音失败、超时、无数据、权限被拒时，有明确提示与可执行的下一步
+ | 视觉完成度 | 对齐、字号层级、用色规范，以及图标与文案的完成度
+ | 能力诚实 | 能力描述与实际一致；不得夸大或虚构「智能」「实时」「AI」等能力
+ | Dimension | Criteria
+ | Form fit | How well the app uses glasses traits such as hands-free use, glanceability, gaze or environment binding, and persistence without nagging
+ | Glanceable | Current topic and next action recognizable within about 2 seconds
+ | Interaction cost | Steps required for the core task, and whether the path is clear
+ | Task closure | Core task completable from entry through finish
+ | Resilience | Clear prompt and actionable next step on offline, disconnect, speech failure, timeout, empty data, or permission deny
+ | Visual finish | Alignment, type hierarchy, color discipline, and finished icons and copy
+ | Capability honesty | Claims match real capability; no inflated or fabricated “smart”, “realtime”, or “AI” features
+等级与用途
+ | 等级 | 条件 | 影响
+ | 合格 | 通过上架准入 | 正常展示与搜索
+ | 良好 | 多维度表现突出 | 分类榜单候选；搜索加权
+ | 精选 | 编辑从良好及以上挑选 | 首页推荐、专题收录
+精选不设分数线；须先达到良好及以上。
+不公布数值分数与权重；反馈仅说明偏弱维度与观察依据。
+不纳入分级：公司规模、品牌知名度、下载量、评分数、功能数量。
+ | Level | Condition | Effect
+ | Pass | Listing admission cleared | Normal display and search
+ | Good | Strong across multiple dimensions | Category chart candidate; search boost
+ | Featured | Editorial pick from Good and above | Home recommendation and featured collections
+Featured has no score line; Good or above is required.
+Numeric scores and weights are not published; feedback names weak dimensions and evidence only.
+Excluded from rating: company size, brand fame, downloads, ratings count, feature count.
+ ← 上一篇
+ 返回 RayNeo Park 首页
+ 下一篇 →
+ 上架：上架流程
+ ← 上一篇
+ 开发：名词解释
+ 下一篇 →
+ API 参考
+本页目录

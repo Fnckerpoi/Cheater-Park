@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雷鸟 SDK 开发主线：四步跑通</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,
+    "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#fef6f0;
+  color:#1d3557;
+  line-height:1.6;
+  min-height:100vh;
+}
+.container{
+  max-width:960px;
+  margin:0 auto;
+  padding:40px 24px;
+}
+header{
+  text-align:center;
+  margin-bottom:36px;
+}
+header h1{
+  font-size:32px;
+  font-weight:800;
+  color:#1d3557;
+  letter-spacing:-0.5px;
+  margin-bottom:8px;
+}
+header .subtitle{
+  font-size:15px;
+  color:#6b7b8d;
+  max-width:600px;
+  margin:0 auto;
+}
+main{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+footer.ig-footer{
+  text-align:center;
+  margin-top:40px;
+  padding-top:20px;
+  border-top:1px solid rgba(0,0,0,0.06);
+  font-size:12px;
+  color:#6b7b8d;
+}
+@media(max-width:640px){
+  .container{padding:20px 12px}
+  header h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>雷鸟 SDK 开发主线：四步跑通</h1>
+<p class='subtitle'>面向零基础 · 命令均为官方指南原文 · rapp 是运行在 RayNeo AI App 里的类小程序</p>
+</header>
+<main>
+<div style="background:#ffffff;border-radius:14px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,0.06);overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 170" style="width:100%;max-width:910px;height:auto;overflow:visible">
+<defs>
+<marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#e76f51"/></marker>
+</defs>
+<rect x="20" y="40.0" width="180" height="90" rx="12" fill="#e63946" opacity="0.13"/>
+<rect x="20" y="40.0" width="180" height="90" rx="12" fill="none" stroke="#e63946" stroke-width="2"/>
+<circle cx="42" cy="62.0" r="14" fill="#e63946"/>
+<text x="42" y="67.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+<text x="110.0" y="88.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1d3557">环境准备</text>
+<text x="110.0" y="108.0" text-anchor="middle" font-size="11" fill="#6b7b8d">Node.js ≥ 24.11；Android 10+ 手机安装 RayNeo AI App；调试设备选 PC 模拟器或真机眼镜（二选一）</text>
+<line x1="204" y1="85.0" x2="246" y2="85.0" stroke="#e76f51" stroke-width="2" marker-end="url(#arrowhead)"/>
+<rect x="250" y="40.0" width="180" height="90" rx="12" fill="#f4845f" opacity="0.13"/>
+<rect x="250" y="40.0" width="180" height="90" rx="12" fill="none" stroke="#f4845f" stroke-width="2"/>
+<circle cx="272" cy="62.0" r="14" fill="#f4845f"/>
+<text x="272" y="67.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+<text x="340.0" y="88.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1d3557">初始化工程</text>
+<text x="340.0" y="108.0" text-anchor="middle" font-size="11" fill="#6b7b8d">npm install -g @rayneo/rapp-pack；rapp init HelloWorld --id com.example.hellorapp；cd 后 npm install，模板自带联系卡示例</text>
+<line x1="434" y1="85.0" x2="476" y2="85.0" stroke="#e76f51" stroke-width="2" marker-end="url(#arrowhead)"/>
+<rect x="480" y="40.0" width="180" height="90" rx="12" fill="#f7b267" opacity="0.13"/>
+<rect x="480" y="40.0" width="180" height="90" rx="12" fill="none" stroke="#f7b267" stroke-width="2"/>
+<circle cx="502" cy="62.0" r="14" fill="#f7b267"/>
+<text x="502" y="67.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
+<text x="570.0" y="88.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1d3557">准备调试设备</text>
+<text x="570.0" y="108.0" text-anchor="middle" font-size="11" fill="#6b7b8d">App 个人中心开启开发者模式出现 DevTool；「眼镜或模拟器管理」里完成设备配对（模拟器需同一局域网）</text>
+<line x1="664" y1="85.0" x2="706" y2="85.0" stroke="#e76f51" stroke-width="2" marker-end="url(#arrowhead)"/>
+<rect x="710" y="40.0" width="180" height="90" rx="12" fill="#e76f51" opacity="0.13"/>
+<rect x="710" y="40.0" width="180" height="90" rx="12" fill="none" stroke="#e76f51" stroke-width="2"/>
+<circle cx="732" cy="62.0" r="14" fill="#e76f51"/>
+<text x="732" y="67.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">4</text>
+<text x="800.0" y="88.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1d3557">调试与体验</text>
+<text x="800.0" y="108.0" text-anchor="middle" font-size="11" fill="#6b7b8d">npm run dev 扫码连接后热更新；npm run check + build 产出 .rpk；传手机 Download 用 DevTool 导入，Park「我的」打开</text>
+</svg></div>
+</main>
+<footer class='ig-footer'>来源：雷鸟官方开发指南 open.rayneo.cn/portal/guide/index.html · 整理日期 2026-12-13 · 配套 Word 手册见 docs/雷鸟SDK零基础入门图解.docx</footer>
+</div>
+</body>
+</html>
