@@ -40,9 +40,11 @@ Cheater-Park 是用**雷鸟官方 RayNeo Park SDK**（npm `@rayneo/rapp-pack`，
 
 ## 快速开始
 
-本仓库已完成初始化，克隆后只需：
+仓库地址：<https://github.com/Fnckerpoi/Cheater-Park>（公开仓库）。克隆后：
 
 ```bash
+git clone https://github.com/Fnckerpoi/Cheater-Park.git
+cd Cheater-Park
 npm install
 npm run check
 npm run build      # 产物 build/Cheater-Park.rpk（dev 签名，可直接导入 RayNeo AI App）
